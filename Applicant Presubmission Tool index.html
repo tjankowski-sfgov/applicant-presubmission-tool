@@ -1,0 +1,1436 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Applicant Presubmission Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<style>
+:root{
+  --bg:#EEF1F3; --surface:#FFFFFF; --surface-2:#F6F8F9; --ink:#17202A; --muted:#55606C; --faint:#7C8793; --rule:#D6DCE1;
+  --navy:#1F3F8F; --navy-ink:#FFFFFF; --navy-wash:#E6ECF8;
+  --red:#BE3328; --red-wash:#FBE9E6; --amber:#9A5600; --amber-wash:#FCF0DC; --green:#26703F; --green-wash:#E2F1E7;
+  --sheet:#FFFFFF; --sheet-line:#2B3440; --sheet-soft:#A9B2BC; --sheet-fill:#EEF1F4;
+  --focus:#C26A12;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10151B; --surface:#182029; --surface-2:#1D2630; --ink:#E5E9ED; --muted:#A1ACB7; --faint:#7D8894; --rule:#2B3540;
+    --navy:#8EA8F0; --navy-ink:#0D1526; --navy-wash:#1D2944;
+    --red:#F0786C; --red-wash:#3A1D1A; --amber:#E6A84D; --amber-wash:#362812; --green:#6CC392; --green-wash:#163024;
+    --sheet:#0E1B30; --sheet-line:#B9CBEA; --sheet-soft:#5E7499; --sheet-fill:#16264A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10151B; --surface:#182029; --surface-2:#1D2630; --ink:#E5E9ED; --muted:#A1ACB7; --faint:#7D8894; --rule:#2B3540;
+  --navy:#8EA8F0; --navy-ink:#0D1526; --navy-wash:#1D2944;
+  --red:#F0786C; --red-wash:#3A1D1A; --amber:#E6A84D; --amber-wash:#362812; --green:#6CC392; --green-wash:#163024;
+  --sheet:#0E1B30; --sheet-line:#B9CBEA; --sheet-soft:#5E7499; --sheet-fill:#16264A;
+  color-scheme: dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+h1,h2,h3{font-stretch:82%;letter-spacing:-0.01em;margin:0;line-height:1.15}
+h1{font-size:clamp(30px,4vw,42px);font-weight:750}
+h2{font-size:22px;font-weight:700}
+h3{font-size:17px;font-weight:650;font-stretch:90%}
+p{margin:0}
+a{color:var(--navy)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+input,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--sheet-soft);border-radius:6px}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* chrome */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--rule)}
+.top-in{max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.seal{width:30px;height:30px;border-radius:50%;border:2px solid var(--navy);display:grid;place-items:center;color:var(--navy);font-weight:800;font-size:11px;font-stretch:75%}
+.brand b{font-stretch:82%;font-size:18px;font-weight:750}
+.pill{font-size:12px;font-weight:650;padding:2px 9px;border-radius:999px;border:1px solid var(--rule);color:var(--muted)}
+.pill.sample{background:var(--amber-wash);color:var(--amber);border-color:transparent}
+.top-actions{display:flex;gap:6px;align-items:center}
+.ghost{background:transparent;border:0;padding:8px 10px;border-radius:6px;font-weight:600;color:var(--navy);font-size:14px}
+.ghost:hover{background:var(--navy-wash)}
+
+.shell{max-width:1240px;margin:0 auto;padding:32px 24px 96px}
+.steps{border-top:1px solid var(--rule)}
+.steps ol{list-style:none;margin:0 auto;padding:0 24px;max-width:1240px;display:flex;gap:0}
+.steps li{flex:1 1 0;min-width:0;position:relative}
+.steps li+li::before{content:"";position:absolute;left:-14px;width:28px;top:50%;height:1.5px;background:var(--rule)}
+.steps li button{display:flex;gap:10px;align-items:center;width:100%;padding:10px 16px 11px;background:transparent;border:0;border-bottom:3px solid transparent;text-align:left}
+.steps li button:disabled{cursor:default}
+.steps li button:not(:disabled):hover{background:var(--surface-2)}
+.steps .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;border:1.5px solid var(--sheet-soft);color:var(--muted)}
+.steps .cur button{border-bottom-color:var(--navy)}
+.steps .cur .n{background:var(--navy);border-color:var(--navy);color:var(--navy-ink)}
+.steps .done .n{background:var(--green-wash);border-color:var(--green);color:var(--green)}
+.steps .lock .n{border-style:dashed}
+.steps .t{display:flex;flex-direction:column;min-width:0}
+.steps .t b{font-size:14.5px;font-weight:650;line-height:1.2}
+.steps .t span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps .cur .t b{color:var(--navy)}
+main{min-width:0}
+.pal{display:grid;grid-template-columns:40px minmax(0,1fr);gap:4px 16px;padding:18px 22px}
+.pal>:not(.badge){grid-column:2}
+.pal .badge{grid-row:1 / span 4;grid-column:1;width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.pal.ok .badge{background:var(--green-wash)}.pal.wait .badge{background:var(--amber-wash)}.pal.none .badge{background:var(--red-wash)}
+.pal ol{margin:6px 0 0;padding-left:20px;font-size:15px}
+.scen{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 22px;border-top:1px dashed var(--rule);background:var(--surface-2);border-radius:0 0 10px 10px}
+.page{display:flex;flex-direction:column;gap:24px;max-width:960px}
+.page.wide{max-width:none}
+.lede{font-size:18px;color:var(--muted);max-width:62ch}
+
+/* surfaces */
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:10px}
+.panel-h{padding:16px 22px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.panel-b{padding:18px 22px}
+.row{padding:14px 22px;border-top:1px solid var(--rule);display:flex;gap:14px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.row:first-child{border-top:0}
+.sub{font-size:14px;color:var(--muted)}
+.small{font-size:13px;color:var(--faint)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:7px;border:0;background:var(--navy);color:var(--navy-ink);font-weight:650;font-size:16px}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{background:var(--rule);color:var(--faint);cursor:not-allowed;filter:none}
+.btn.go{background:var(--green);color:#fff}
+:root[data-theme="dark"] .btn.go{color:#0B1A11}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.go{color:#0B1A11}}
+.btn.line{background:transparent;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.link{background:none;border:0;padding:0;color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;padding:3px 9px;border-radius:5px;white-space:nowrap}
+.tag.ok{background:var(--green-wash);color:var(--green)}
+.tag.need{background:var(--navy-wash);color:var(--navy)}
+.tag.warn{background:var(--amber-wash);color:var(--amber)}
+.tag.bad{background:var(--red-wash);color:var(--red)}
+.tag.mute{background:var(--surface-2);color:var(--muted);border:1px solid var(--rule)}
+.dept{font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:1px 6px;background:var(--surface-2)}
+
+/* step 1 */
+.search{display:flex;gap:10px;flex-wrap:wrap}
+.search input{flex:1 1 320px;min-height:50px;padding:0 16px;font-size:17px;border:2px solid var(--ink)}
+.fact-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border-top:1px solid var(--rule)}
+.fact{background:var(--surface);padding:14px 22px}
+.fact span{display:block;font-size:13px;color:var(--muted)}
+.fact b{font-size:17px;font-weight:650}
+.scope{font-size:15px;line-height:1.6;padding:14px 16px;background:var(--surface-2);border-left:3px solid var(--navy);border-radius:0 6px 6px 0}
+.q{padding:18px 22px;border-top:1px solid var(--rule);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:center}
+.q:first-child{border-top:0}
+.q .qt{font-weight:650;font-size:16px}
+.q .qh{grid-column:1;font-size:14px;color:var(--muted)}
+.seg{grid-row:1 / span 2;grid-column:2;display:inline-flex;border:1.5px solid var(--sheet-soft);border-radius:7px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:9px 14px;font-size:14px;font-weight:600;border-left:1px solid var(--rule);min-width:62px}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--sheet-soft);background:var(--surface);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600}
+.chip[aria-pressed="true"]{border-color:var(--navy);background:var(--navy-wash);color:var(--navy)}
+details.disc>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 22px;font-weight:650}
+details.disc>summary::-webkit-details-marker{display:none}
+details.disc>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;flex:none;margin-right:4px}
+details.disc[open]>summary::after{transform:rotate(-135deg)}
+.auto-row{padding:10px 22px;border-top:1px solid var(--rule);display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;font-size:15px}
+
+/* step 2 */
+.drop{border:2px dashed var(--sheet-soft);border-radius:10px;padding:28px;display:flex;gap:20px;align-items:center;flex-wrap:wrap;background:var(--surface);width:100%;text-align:left}
+.drop:hover{border-color:var(--navy);background:var(--navy-wash)}
+.drop svg{flex:none}
+.meter{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;border:1px solid var(--rule)}
+.meter i{display:block;height:100%;background:var(--navy);transition:width .4s}
+.doc{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 14px;padding:14px 22px;border-top:1px solid var(--rule);align-items:start}
+.doc:first-child{border-top:0}
+.doc .ic{margin-top:2px}
+.doc .dt{font-weight:650}
+.doc .dm{grid-column:2;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.doc .fn{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.doc .dr{grid-row:1 / span 2;grid-column:3;display:flex;gap:8px;align-items:center}
+.doc .el{grid-column:2 / span 2;margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+.doc .el li{margin:2px 0}
+.cat-h{padding:12px 22px;background:var(--surface-2);border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:650;border-radius:10px 10px 0 0}
+
+/* step 3 */
+.scan{padding:28px;display:flex;flex-direction:column;gap:18px}
+.scan-line{display:grid;grid-template-columns:150px minmax(0,1fr) 60px;gap:16px;align-items:center;font-size:15px}
+.scan-line .meter i{transition:width 1.6s cubic-bezier(.4,0,.2,1)}
+.summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sum{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;position:relative}
+.sum[aria-selected="true"]{border-color:var(--navy);box-shadow:inset 0 -3px 0 var(--navy)}
+.sum:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sum .k{font-size:14px;font-weight:650;color:var(--muted)}
+.sum .v{font-size:30px;font-weight:750;font-stretch:80%;line-height:1}
+.sum .d{font-size:14px;color:var(--muted)}
+.find{border-top:1px solid var(--rule);scroll-margin-top:140px}
+.find:first-child{border-top:0}
+.find>button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;width:100%;padding:14px 20px;align-items:start}
+.find>button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.find>button:hover{background:var(--surface-2)}
+.find.sel>button{background:var(--navy-wash)}
+.num{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:750;color:#fff;background:var(--red);margin-top:1px}
+.num.check{background:var(--amber)}
+.num.done{background:var(--green)}
+:root[data-theme="dark"] .num{color:#10151B}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .num{color:#10151B}}
+.ft{font-weight:650;font-size:15.5px}
+.fm{grid-column:2;font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.fdetail{padding:4px 20px 20px 60px;display:flex;flex-direction:column;gap:14px}
+.fdetail h4{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--muted);font-stretch:90%}
+.comment{border-left:3px solid var(--red);padding:10px 14px;background:var(--red-wash);border-radius:0 6px 6px 0;font-size:15px}
+.comment.check{border-color:var(--amber);background:var(--amber-wash)}
+.fdetail ol{margin:0;padding-left:20px}
+.fdetail textarea{width:100%;min-height:80px;padding:10px 12px;font-size:15px;resize:vertical}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:20px;align-items:start}
+.viewer{position:static}
+.viewer .sheet-wrap{padding:16px;display:flex;justify-content:center}
+.viewer .sheet-wrap svg{max-height:78vh;width:100%;max-width:calc(78vh * 1.545)}
+.viewer svg{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--rule);background:var(--sheet)}
+.sheet-tabs{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.sheet-tabs button{border:1.5px solid var(--rule);background:var(--surface);border-radius:6px;padding:4px 10px;font-size:13px;font-weight:650}
+.sheet-tabs button[aria-pressed="true"]{border-color:var(--navy);color:var(--navy);background:var(--navy-wash)}
+.sheet-tabs .cnt{color:var(--red);margin-left:4px}
+.cloud{fill:none;stroke:var(--red);stroke-width:3;stroke-linejoin:round}
+.cloud.check{stroke:var(--amber)}
+.cloud.done{stroke:var(--green);stroke-dasharray:6 5}
+.cloud-hit{cursor:pointer}
+.cloud.sel{stroke-width:5}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.notice{display:flex;gap:12px;align-items:flex-start;padding:14px 18px;border-radius:8px;background:var(--navy-wash);color:var(--ink);font-size:14.5px}
+.notice.warn{background:var(--amber-wash)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:12px 18px;border-radius:8px;font-size:15px;font-weight:600;z-index:40;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+
+/* step 4 */
+.check-list{list-style:none;margin:0;padding:0}
+.check-list li{display:flex;gap:14px;align-items:flex-start;padding:14px 22px;border-top:1px solid var(--rule)}
+.check-list li:first-child{border-top:0}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+th,td{text-align:left;padding:10px 16px;border-top:1px solid var(--rule);vertical-align:top}
+th{font-weight:650;color:var(--muted);background:var(--surface-2);border-top:0}
+
+.acct-btn{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:3px 12px 3px 3px;font-weight:600;font-size:14px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--navy-wash);color:var(--navy);display:grid;place-items:center;font-size:12px;font-weight:750;flex:none}
+.av.lg{width:36px;height:36px;font-size:13px}
+select{font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--sheet-soft);border-radius:6px;padding:5px 8px;font-size:14px;max-width:240px}
+.assignee{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
+.member{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:12px 22px;border-top:1px solid var(--rule)}
+.member .av{grid-row:1 / span 2}
+.member .mr{grid-row:1 / span 2;grid-column:3;display:flex;gap:8px;align-items:center}
+.modeseg{display:inline-flex;border:1.5px solid var(--sheet-soft);border-radius:8px;overflow:hidden}
+.modeseg button{border:0;background:var(--surface);padding:9px 16px;font-size:14.5px;font-weight:650;border-left:1px solid var(--rule)}
+.modeseg button:first-child{border-left:0}
+.modeseg button[aria-pressed="true"]{background:var(--navy);color:var(--navy-ink)}
+.gbar{display:flex;gap:3px}
+.gbar button{flex:1 1 0;height:12px;border:0;border-radius:3px;background:var(--rule);padding:0;min-width:3px}
+.gbar .up{background:var(--green)} .gbar .as{background:var(--navy);opacity:.6} .gbar .sk{background:var(--amber)}
+.gbar .cur{outline:2.5px solid var(--ink);outline-offset:2px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.gcard{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:28px;display:flex;flex-direction:column;gap:22px}
+.gcols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
+.gside{display:flex;flex-direction:column;gap:14px;padding:18px;background:var(--surface-2);border-radius:8px;align-self:start}
+.gside h4,.gmain h4{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--muted);font-stretch:90%}
+.gmain ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.gnav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--rule);padding-top:18px}
+.form-row{display:flex;flex-direction:column;gap:6px}
+.form-row input,.form-row select{min-height:42px;padding:0 12px;font-size:15px;max-width:none}
+dialog{border:1px solid var(--rule);border-radius:12px;background:var(--surface);color:var(--ink);padding:0;max-width:760px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(10,15,20,.45)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid var(--rule)}
+.dlg-b{max-height:70vh;overflow:auto}
+
+@media (max-width:960px){
+  .shell{padding-top:20px}
+  .steps .t span{display:none}
+  .steps ol{padding:0 8px}
+  .steps li button{padding:8px 8px 9px}
+  .split{grid-template-columns:1fr}
+}
+@media (max-width:760px){ .gcols{grid-template-columns:1fr} .gcard{padding:20px} }
+@media (max-width:640px){
+  .fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .q{grid-template-columns:1fr}
+  .seg{grid-row:auto;grid-column:1;justify-self:start}
+  .summary{grid-template-columns:1fr}
+  .scan-line{grid-template-columns:1fr 50px}
+  .scan-line .meter{grid-column:1 / span 2;grid-row:2}
+  .doc{grid-template-columns:22px minmax(0,1fr)}
+  .doc .dr{grid-row:auto;grid-column:2}
+  .fdetail{padding-left:20px}
+  .top-in{padding:10px 16px}
+  .pill,#draft{display:none}
+  .steps .t b{font-size:13px}
+  .steps li+li::before{display:none}
+  .shell{padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="seal" aria-hidden="true">SF</span>
+      <b>Applicant Presubmission Tool</b>
+      <span class="pill">Prototype</span>
+      <span class="pill sample">Sample data</span>
+    </div>
+    <div class="top-actions">
+      <span id="acct" style="display:flex;gap:8px;align-items:center;margin-right:6px"></span>
+      <button class="ghost" data-act="sources">Sources</button>
+      <button class="ghost" data-act="reset">Start over</button>
+    </div>
+  </div>
+  <nav class="steps" aria-label="Progress"><ol id="rail"></ol></nav>
+</header>
+<div class="shell">
+  <main id="app" tabindex="-1"></main>
+</div>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- data ---------- */
+const DEPTS = {dbi:"DBI", cpc:"Planning", sffd:"Fire", pw:"Public Works", puc:"SFPUC", dph:"Public Health", env:"Environment"};
+const YNU = [["yes","Yes"],["no","No"],["unsure","Not sure"]];
+
+/* Questions the City can answer for you */
+let AUTO = {
+  slope:{q:"How steep is the lot?", a:"Not steep", v:"flat", src:"City maps: no slopes of 25% or more on this lot", opts:[["flat","Flat or gentle"],["steep","Steep"],["unsure","Not sure"]]},
+  dig:{q:"Will the work involve excavation or grading?", a:"Yes", v:"yes", src:"Planning record 2026-001608PRJ: about 240 cubic yards, up to 4 ft deep", opts:YNU},
+  uses:{q:"Could past uses on or near the lot have left soil contamination?", a:"No", v:"no", src:"City maps: Maher Ordinance area doesn’t include this lot", opts:YNU},
+  lateral:{q:"Will the project include a new or replaced sewer lateral?", a:"Yes", v:"yes", src:"New building replacing the existing one", opts:YNU},
+  landscape:{q:"Will there be 500 sq ft or more of new landscaping?", a:"No", v:"no", src:"The 2,600 sq ft lot is mostly building", opts:YNU},
+  sprink:{q:"Will the building have a new fire sprinkler system?", a:"Yes", v:"yes", src:"Your project description lists a deferred sprinkler submittal", opts:YNU},
+  apez:{q:"Is the lot in the Air Pollutant Exposure Zone?", a:"Yes", v:"yes", src:"Property Information Map, Environmental tab", opts:YNU}
+};
+/* Questions only you can answer */
+let ASK = [
+  {k:"highrise", q:"Is the highest occupied floor more than 75 ft above fire department access?", h:"At about 85 ft tall, the building may count as a high-rise. Check the code analysis on your cover sheet.", opts:YNU},
+  {k:"unstable", q:"Any signs the ground may be unstable?", h:"Past permits here repaired foundation cracks. Think landslides, cracked retaining walls, seepage or loose fill.", opts:YNU},
+  {k:"curb", q:"Will you add or change a curb cut or driveway?", h:"The basement garage has 5 spaces.", opts:YNU},
+  {k:"tree", q:"Is there a street tree within 15 ft of the work?", h:"Street view suggests there may be one in front.", opts:YNU},
+  {k:"tieback", q:"Will shoring tie-backs extend under the sidewalk?", h:"Your structural engineer will know.", opts:YNU},
+  {k:"dewater", q:"Will groundwater need to be pumped out during excavation?", h:"Uncommon at about 4 ft deep. Your geotechnical report will say.", opts:YNU},
+  {k:"recycled", q:"Is the lot in an SFPUC recycled water use area?", h:"Check the map at sfpuc.gov/RecycledWater.", opts:YNU}
+];
+
+/* Documents. need(L) returns req | no | later | optional */
+const DOCS = [
+  // plan sets
+  {id:"arch", cat:"plans", t:"Architectural plans", d:["dbi","cpc","sffd","puc"], file:"230Anza_A_Architectural_REV0.pdf", meta:"31 sheets", need:()=>"req", why:"Cover sheet, site plan, floor plans, elevations, sections and accessibility.",
+   el:["Code analysis and deferred submittals on the cover","Sheet index matches the files you upload","Project summary table: zoning, height, unit mix, Better Roofs areas","Plans match Planning approval 2026-001608","Fire-rated construction, exiting and Fire Department access","Submeter for each unit on the site plan","Bird-safe treatments (within 300 ft of a bird refuge)"]},
+  {id:"struct", cat:"plans", t:"Structural plans", d:["dbi"], file:"230Anza_S_Structural_REV0.pdf", meta:"9 sheets", need:L=>L.site?"later":"req", why:"Foundation, framing for every level, basement walls.", el:["Mat foundation with drilled piers","Framing for every level","Basement walls where excavation meets neighbors"]},
+  {id:"mep", cat:"plans", t:"Mechanical, electrical and plumbing plans", d:["dbi"], file:"230Anza_MEP_REV0.pdf", meta:"6 sheets", need:L=>L.site?"later":"req", why:"M-, E- and P-series sheets.", el:["Ventilation and heating for every unit","All-electric design","Water, waste and vent for every unit"]},
+  {id:"t24g", cat:"plans", t:"Title 24 and green building sheets", d:["dbi"], file:"230Anza_T24_Green_REV0.pdf", meta:"3 sheets", need:L=>L.site?"later":"req", why:"T- and G-series sheets.", el:["SF Green Building form (GS sheets), not a generic checklist","Title 24 sheets legible at full scale"]},
+  {id:"civil", cat:"plans", t:"Civil and right-of-way plans", d:["pw"], file:"230Anza_C_Civil_REV0.pdf", meta:"2 sheets", need:()=>"req", why:"Frontage, sidewalk and utilities.", el:["Spot elevations every 25 ft, extending 15 ft into neighbors","Property line and legislated sidewalk width","Existing and proposed utilities, trees and limits of work"]},
+  // forms
+  {id:"app", cat:"forms", t:"Building permit application (Form 1/2)", d:["dbi"], file:"Form1-2_230Anza.pdf", need:()=>"req", why:"Scope names HC-SF, SB 330 and demolition.", el:["Scope of work names each program","Planning record cited","Construction valuation"]},
+  {id:"agent", cat:"forms", t:"Applicant and authorized agent form", d:["dbi"], file:"Authorized_Agent.pdf", need:()=>"req", why:"Signed by the property owner."},
+  {id:"demo", cat:"forms", t:"Demolition permit application (Form 6)", d:["dbi"], file:"Form6_Demolition.pdf", need:()=>"req", why:"For the existing two-story, two-unit building."},
+  {id:"planltr", cat:"forms", t:"Planning approval letter", d:["dbi"], file:"Planning_Approval_2026-001608.pdf", need:()=>"req", why:"Planning approval comes before the building permit."},
+  {id:"si", cat:"forms", t:"Special inspection and structural observation form", d:["dbi"], file:"Special_Inspections.pdf", need:()=>"req", why:"Lists every special inspection."},
+  {id:"t24si", cat:"forms", t:"Title 24 energy and green building inspection forms", d:["dbi"], file:"T24_Inspection_Forms.pdf", need:()=>"req", why:"Information Sheets M-03, M-04 and M-08."},
+  {id:"pwpre", cat:"forms", t:"Public Works pre-screening form", d:["pw"], file:"PW_PreScreening.pdf", need:()=>"req", why:"Required with every Public Works application."},
+  {id:"pwsi", cat:"forms", t:"Street improvement application", d:["pw"], file:"PW_Street_Improvement.pdf", need:()=>"req", why:"Frontage, sidewalk and utility work."},
+  {id:"sewer", cat:"forms", t:"Side sewer application", d:["pw"], file:"PW_Side_Sewer.pdf", need:L=>L.k("lateral"), why:"For the new sewer lateral."},
+  {id:"curb", cat:"forms", t:"Driveway and curb cut application", d:["pw"], file:"PW_Curb_Cut.pdf", need:L=>L.k("curb"), why:"For a new or changed curb cut."},
+  {id:"treedisc", cat:"forms", t:"Tree planting and protection disclosure", d:["pw"], file:"Tree_Disclosure.pdf", need:()=>"req", why:"Required for new dwelling units."},
+  {id:"treeplant", cat:"forms", t:"Tree planting application", d:["pw"], file:"Tree_Planting.pdf", need:()=>"req", why:"Species, location and size of new street trees."},
+  {id:"puc", cat:"forms", t:"SFPUC checklist", d:["puc"], file:"SFPUC_Checklist.pdf", need:()=>"req", why:"Every question answered, signed and dated."},
+  {id:"fixture", cat:"forms", t:"Fixture count form", d:["puc"], file:"SFPUC_Fixture_Count.pdf", need:()=>"req", why:"Fixtures for every unit and common area."},
+  {id:"waste", cat:"forms", t:"Construction waste tracking registration", d:["env"], file:"Waste_Tracking_Confirmation.pdf", need:()=>"req", why:"Covers the demolition and the new building."},
+  // reports
+  {id:"survey", cat:"reports", t:"Site survey", d:["dbi","cpc"], file:"Site_Survey_Stamped.pdf", need:()=>"req", why:"By a licensed land surveyor, with neighbors within 25 ft."},
+  {id:"photos", cat:"reports", t:"Site photographs", d:["cpc"], file:"Site_Photos.pdf", need:()=>"req", why:"The lot from the street and both sides."},
+  {id:"asbestos", cat:"reports", t:"Asbestos survey", d:["dbi"], file:"Asbestos_Survey.pdf", need:()=>"req", why:"Required before a demolition permit."},
+  {id:"calc", cat:"reports", t:"Structural calculations", d:["dbi"], file:"Structural_Calcs.pdf", need:L=>L.site?"later":"req", why:"Stamped by the engineer of record."},
+  {id:"t24", cat:"reports", t:"Title 24 energy compliance report", d:["dbi"], file:"T24_Compliance.pdf", need:L=>L.site?"later":"req", why:"Matches the Title 24 sheets."},
+  {id:"sound", cat:"reports", t:"Acoustical report", d:["dbi"], file:"Acoustical_Report.pdf", need:L=>L.site?"later":"req", why:"Rated assemblies between units."},
+  {id:"geo", cat:"reports", t:"Geotechnical report and plan review letter", d:["dbi"], file:"Geotech_Report.pdf", need:L=>L.geo, why:"Basement excavation next to existing buildings."},
+  {id:"shore", cat:"reports", t:"Shoring and underpinning plan", d:["dbi"], file:"Shoring_Underpinning.pdf", need:L=>L.k("dig"), why:"Excavation up to 4 ft at the side property lines."},
+  {id:"fireflow", cat:"reports", t:"Fire flow study", d:["sffd"], file:"Fire_Flow_Study.pdf", need:()=>"req", why:"Shows water supply for firefighting."},
+  {id:"high", cat:"reports", t:"High-rise smoke control report", d:["sffd"], file:"Smoke_Control_Prelim.pdf", need:L=>L.k("highrise"), why:"If the top occupied floor is over 75 ft."},
+  {id:"art38", cat:"reports", t:"Article 38 enhanced ventilation plan", d:["dph"], file:"Article38_Ventilation.pdf", need:L=>L.k("apez"), why:"Lot is in the Air Pollutant Exposure Zone."},
+  {id:"treeprot", cat:"reports", t:"Tree protection plan and arborist report", d:["pw"], file:"Tree_Protection.pdf", need:L=>L.k("tree"), why:"Work near a street tree."},
+  {id:"tieback", cat:"reports", t:"Shoring under the sidewalk", d:["pw"], file:"PW_Tieback_Shoring.pdf", need:L=>L.k("tieback"), why:"Tie-backs under the public sidewalk."},
+  {id:"hca", cat:"reports", t:"SFPUC hydraulic capacity request", d:["puc"], file:"SFPUC_HCA_Request.pdf", need:L=>L.k("sprink"), why:"For the new fire service."},
+  {id:"batch", cat:"reports", t:"Batch wastewater discharge permit", d:["puc"], file:"Batch_Discharge.pdf", need:L=>L.k("dewater"), why:"If you pump groundwater."},
+  {id:"dust", cat:"reports", t:"Recycled water plan for dust control", d:["puc"], file:"Recycled_Water_Dust.pdf", need:L=>L.k("recycled"), why:"In recycled water use areas."},
+  {id:"slope", cat:"reports", t:"Slope protection checklist", d:["dbi"], need:L=>L.k("slope"), why:"Only for steep lots."},
+  {id:"maher", cat:"reports", t:"Maher Ordinance site assessment", d:["dph"], need:L=>L.k("uses"), why:"Only in Maher areas."},
+  {id:"irrig", cat:"reports", t:"Water-efficient irrigation plan", d:["puc"], need:L=>L.k("landscape"), why:"Only for 500 sq ft or more of landscaping."},
+  {id:"storm", cat:"reports", t:"Stormwater control plan", d:["puc"], need:()=>"no", why:"Only for 5,000 sq ft or more of impervious surface."},
+  {id:"dustplan", cat:"reports", t:"Site-specific dust control plan", d:["dph"], need:()=>"no", why:"Only for sites over half an acre."},
+  {id:"da", cat:"reports", t:"Disabled access checklist (DA-02)", d:["dbi"], need:()=>"no", why:"Accessibility is shown in the plans instead."},
+  {id:"bond", cat:"reports", t:"Labor compliance bond", d:["dbi"], need:()=>"no", why:"Only for 10 or more units."},
+  // later
+  {id:"baaqmd", cat:"later", t:"Air district (BAAQMD) job number", d:["dbi"], need:()=>"later", why:"Before the demolition permit is issued."},
+  {id:"osha", cat:"later", t:"Cal/OSHA safety permit", d:["dbi"], need:()=>"later", why:"Usually identified in plan review."},
+  {id:"sffdspr", cat:"later", t:"Fire sprinkler and fire alarm permits", d:["sffd"], need:()=>"later", why:"Deferred submittals after the building permit."},
+  {id:"street", cat:"later", t:"Street space permit", d:["pw"], need:()=>"later", why:"Before staging on the sidewalk."},
+  {id:"cready", cat:"later", t:"Construction-ready checklist", d:["pw"], need:()=>"later", why:"Once plans are approvable."}
+];
+const DOC_EL = {
+  agent:["Signed by the property owner","Every authorized agent listed"],
+  demo:["Form 6 completed for the existing building","Filed together with the new building application"],
+  planltr:["Record number matches your application","All attachments and conditions included"],
+  si:["Lists every special inspection the work needs","Prepared by the architect or engineer of record"],
+  t24si:["Energy and green building inspection forms completed","Signed by the responsible design professional"],
+  pwpre:["“Development Permits” selected","Project features checked: new building, utilities, trees, curb cut"],
+  pwsi:["Signed and dated","Three photos of the existing sidewalk","Planning approval attached","Public Works fees paid"],
+  sewer:["Lateral size, material and slope","Invert elevations at the vent and the main","Peak flow calculations, stamped and signed","Business Tax Registration Certificate"],
+  curb:["Curb cut dimensions with 18-in. wings","Sidewalk encroachments dimensioned","Photos of the block frontage"],
+  treedisc:["Disclosure cover sheet completed","Existing protected trees and planned new trees listed"],
+  treeplant:["Species, location and size of new street trees"],
+  puc:["Every question answered Yes or No","Signed and dated","Address, block/lot and contact email"],
+  fixture:["Fixture counts for every unit and common area"],
+  waste:["Registered for both the demolition and the new building"],
+  survey:["Prepared and signed by a licensed land surveyor","Adjacent buildings, setbacks and curb elevations within 25 ft"],
+  photos:["Labeled photos of the site and neighboring buildings"],
+  asbestos:["Survey of the existing building","Any remediation finished before demolition"],
+  calc:["Stamped and signed by the engineer of record","Matches the structural plans"],
+  t24:["Compliance forms signed by the documentation author and designer","Matches the Title 24 sheets"],
+  sound:["Rated wall and floor assemblies between units","Matches the assemblies on the plans"],
+  geo:["Report by a licensed geotechnical engineer","Signed letter reviewing this plan set"],
+  shore:["Shoring drawings, or an engineer’s letter that none is needed","How neighbors will be notified before excavation"],
+  fireflow:["Study completed","Findings carried into the architectural plans"],
+  high:["Preliminary smoke control report"],
+  art38:["Ventilation and filtration design for each unit"],
+  treeprot:["Tree location, canopy, trunk diameter and species","Protection fencing details","Arborist report for work in the dripline"],
+  tieback:["Shoring plans with distances to utilities","Stamped shoring calculations","Geotechnical report"],
+  hca:["Request started with SFPUC Customer Services"],
+  batch:["Batch discharge permit application"],
+  dust:["Recycled water use noted for dust control"],
+  slope:["Completed Slope Protection checklist","Slope points on the site survey"],
+  maher:["Maher application and site history"],
+  irrig:["Landscape and irrigation plans"]
+};
+const CAT = {plans:"Plan sets", forms:"Forms and applications", reports:"Reports and studies"};
+const SAMPLE_SKIP = ["shore","fireflow"]; // left out of the sample package to show missing files
+
+/* Completeness findings: is the right document there, and filled out the way intake expects */
+let CISSUES = [
+  {id:"pucsign", doc:"puc", t:"SFPUC checklist isn’t signed", d:"puc", where:"SFPUC_Checklist.pdf, page 1", found:"Every question is answered, but the signature and date at the bottom are blank.", fix:["Have the owner or authorized agent sign and date the form.","Upload the signed form."], src:"SFPUC Checklist"},
+  {id:"geo", doc:"geo", t:"Geotechnical plan review letter is missing", d:"dbi", where:"Geotech_Report.pdf", found:"The report is attached, but there’s no signed letter confirming the engineer reviewed this plan set.", fix:["Ask your geotechnical engineer for a signed plan review letter that names this plan set and date.","Upload it with the report."], src:"DBI Residential Pre-Plan Check checklist"},
+  {id:"idx", doc:"arch", t:"Sheet index lists a sheet you didn’t upload", d:"dbi", where:"Architectural plans, sheet A-0.0", found:"The cover lists 51 sheets. M-3.1 (roof mechanical plan) is listed but isn’t in any uploaded file.", fix:["Add M-3.1 to your MEP plans, or remove it from the index.","Make sure the sheet count matches all your plan files."], src:"DBI Residential Pre-Plan Check checklist"},
+  {id:"prj", doc:"arch", t:"Planning approval isn’t cited on the cover", d:"dbi", where:"Architectural plans, sheet A-0.0", found:"The cover sheet doesn’t list Planning record 2026-001608 or the approval motion.", fix:["Add the record number and approval date to the cover sheet."], src:"DBI Residential Pre-Plan Check checklist"},
+  {id:"cpcroof", doc:"arch", t:"Better Roofs areas are missing", d:"cpc", where:"Architectural plans, sheet A-0.0", found:"The project summary lists total roof area but not the living roof or solar-ready zone areas.", fix:["Add living roof and solar-ready areas (gross sq ft) to the summary table.","Show the same areas on the roof plan."], src:"SF Planning Plan Submittal Guidelines"},
+  {id:"submeter", doc:"arch", t:"No submeter shown for each unit", d:"puc", where:"Architectural plans, sheet A-1.0", found:"The site plan shows one water meter for the building and no submeters for the 8 units.", fix:["Add a submeter for each unit to the site or plumbing plan.","Add a note that each unit will be submetered."], src:"SFPUC Checklist, residential submetering"},
+  {id:"gs", doc:"t24g", t:"Generic green building checklist instead of the SF form", d:"dbi", where:"Title 24 and green sheets, G-0.2", found:"Sheet G-0.2 has a generic CALGreen checklist. Intake looks for the City’s GS form.", fix:["Replace it with the completed SF Green Building form for new residential.","Mark measures that don’t apply as N/A."], src:"DBI Administrative Bulletin AB-093"},
+  {id:"pwelev", doc:"civil", t:"Spot elevations stop at the property line", d:"pw", where:"Civil plans, sheet C-1.0", found:"Back-of-walk, top-of-curb and flow-line elevations end at the side property lines.", fix:["Survey 15 ft past each side property line.","Add existing and proposed elevations no more than 25 ft apart."], src:"Public Works Permit Application Completeness Guide"}
+];
+
+/* Plan review findings: likely code issues a reviewer would comment on. Illustrative. */
+let SHEETS = {
+  "A-0.0":{t:"Cover sheet", kind:"cover", doc:"arch"},
+  "A-1.0":{t:"Site plan", kind:"site", doc:"arch"},
+  "A-2.1":{t:"Floor plans, levels 2–8", kind:"plan", doc:"arch"},
+  "A-3.1":{t:"Front elevation", kind:"elev", doc:"arch"},
+  "A-3.2":{t:"Side elevation (east)", kind:"side", doc:"arch"},
+  "A-5.1":{t:"Enlarged unit plan", kind:"unit", doc:"arch"},
+  "S-2.1":{t:"Foundation plan", kind:"struct", doc:"struct"}
+};
+let FINDS = [
+  {id:"p1", sev:"likely", disc:"Building", d:"dbi", sheet:"A-3.2", box:[300,150,250,330], t:"Windows in a wall on the property line",
+   found:"The east elevation shows six operable windows in a wall with 0 ft fire separation distance. Unprotected openings aren’t allowed under 3 ft.",
+   comment:"Openings shown in the east exterior wall at 0'-0\" fire separation distance. Per CBC Table 705.8, openings are not permitted. Revise or provide a code-compliant alternative.",
+   fix:["Remove the openings, or move them to a light well at least 3 ft from the property line.","If you keep them, show the rated protection and cite the exception you rely on."], code:"CBC Table 705.8", conf:"High"},
+  {id:"p2", sev:"likely", disc:"Fire", d:"sffd", sheet:"A-2.1", box:[205,140,120,140], t:"No standpipes shown in the exit stairs",
+   found:"Floors above about 30 ft need Class I standpipes. Neither stair on A-2.1 shows a standpipe or hose connection.",
+   comment:"Provide Class I standpipe in each required interior exit stairway with hose connections at each floor level landing. CBC 905.3.1, 905.4.",
+   fix:["Show standpipes and hose connections at each landing in both stairs.","Note the standpipe as part of the deferred sprinkler submittal."], code:"CBC 905.3.1 and 905.4", conf:"High"},
+  {id:"p5", sev:"likely", disc:"Coordination", d:"cpc", sheet:"A-3.1", box:[640,70,190,90], t:"Building height doesn’t match between sheets",
+   found:"The cover lists 85'-0\". The front elevation dimensions the roof at 86'-4\" above curb, which is over the 85 ft limit.",
+   comment:"Height on elevations (86'-4\") is inconsistent with the cover sheet (85'-0\") and exceeds the 85-ft height limit. Revise drawings so height measured per Planning Code Sec. 260 is consistent and compliant.",
+   fix:["Confirm the measuring point and correct either the cover or the elevation.","Show height measured from top of curb at the center of the frontage."], code:"Planning Code §260", conf:"High"},
+  {id:"p7", sev:"likely", disc:"Energy", d:"dbi", sheet:"A-1.0", box:[690,440,120,110], t:"Gas meter shown on an all-electric building",
+   found:"The site plan shows a gas meter and service at the front. New construction in SF must be all-electric.",
+   comment:"Natural gas infrastructure shown on site plan. New construction shall be all-electric per SF Building Code Sec. 106A.1.17. Remove gas meter and service.",
+   fix:["Remove the gas meter and service from the site and utility plans.","Confirm the MEP sheets show no gas piping."], code:"SF Building Code §106A.1.17 (all-electric)", conf:"High"},
+  {id:"p3", sev:"check", disc:"Building", d:"dbi", sheet:"A-2.1", box:[200,135,330,160], t:"Exit stairs may be too close together",
+   found:"The two stairs are about 18 ft apart. In a sprinklered building they must be at least one-third of the floor’s diagonal, about 34 ft here, unless an exception applies.",
+   comment:"Demonstrate exit separation per CBC 1007.1.1. Dimension the distance between exit stair doors and show the overall diagonal.",
+   fix:["Dimension the distance between stair doors and the floor’s diagonal.","If you rely on a scissor-stair or corridor exception, note it on the code analysis."], code:"CBC 1007.1.1", conf:"Medium"},
+  {id:"p4", sev:"check", disc:"Building", d:"dbi", sheet:"A-2.1", box:[560,150,95,120], t:"Elevator car size isn’t shown",
+   found:"Buildings with elevators serving 4 or more stories need one car that fits an ambulance stretcher. A-2.1 shows the shaft but no car dimensions.",
+   comment:"Provide elevator car dimensions. At least one elevator shall accommodate a 24\" x 84\" ambulance stretcher per CBC 3002.4.",
+   fix:["Add inside car dimensions and the stretcher symbol to the plan.","Reference the elevator cut sheet."], code:"CBC 3002.4", conf:"Medium"},
+  {id:"p6", sev:"check", disc:"Planning", d:"cpc", sheet:"A-3.1", box:[380,160,240,430], t:"Bird-safe glazing isn’t specified",
+   found:"The lot is within 300 ft of an urban bird refuge. The street facade is mostly glass, but no bird-safe treatment is noted.",
+   comment:"Project is within 300 ft of an Urban Bird Refuge. Specify bird-safe glazing treatment on the facade per Planning Code Sec. 139 and the Standards for Bird-Safe Buildings.",
+   fix:["Specify the glazing treatment and pattern on the elevation.","Add a note citing Planning Code §139."], code:"Planning Code §139", conf:"Medium"},
+  {id:"p8", sev:"check", disc:"Accessibility", d:"dbi", sheet:"A-5.1", box:[480,240,190,170], t:"Bathroom may lack clear floor space at the lavatory",
+   found:"In the typical unit bathroom, the door swing overlaps the 30 × 48 in. space in front of the lavatory.",
+   comment:"Provide 30\" x 48\" clear floor space at lavatory outside of door swing in covered multifamily dwelling unit bathrooms per CBC 1134A.",
+   fix:["Reverse or slide the door, or shift the lavatory, and dimension the clear space."], code:"CBC §1134A", conf:"Medium"},
+  {id:"p9", sev:"check", disc:"Structural", d:"dbi", sheet:"S-2.1", box:[60,90,90,520], t:"No seismic separation shown at the property lines",
+   found:"The foundation plan places the new building tight to both neighbors with no separation or analysis noted.",
+   comment:"Show required building separation to adjacent structures per ASCE 7 Sec. 12.12, or justify reduced separation.",
+   fix:["Dimension the separation, or note the analysis that justifies none."], code:"ASCE 7 §12.12", conf:"Low"}
+];
+let PASSED = [
+  ["Elevator penthouse within the 16 ft height exemption","Planning Code §260(b)"],
+  ["Guards at roof deck at least 42 in.","CBC 1015.3"],
+  ["EV-ready spaces shown for all 5 garage stalls","SF Green Building Code"],
+  ["Rear yard modification noted under Housing Choice-SF","Planning Code §206.10"],
+  ["Stair width at least 44 in.","CBC 1011.2"],
+  ["Dwelling unit sound ratings noted (STC/IIC 50)","CBC 1206"],
+  ["Corridor fire-resistance rating shown","CBC Table 1020.2"],
+  ["Type III-A wall rating matches Table 601","CBC Table 601"],
+  ["Bicycle parking: 8 Class 1 spaces shown","Planning Code §155.2"],
+  ["Smoke alarms shown in each sleeping room","CBC 907.2.11"]
+];
+
+const SOURCES = [
+  ["SF Planning · Plan Submittal Guidelines (Oct 2022)","https://sfplanning.org/sites/default/files/documents/publications/Guidelines_Plan_Submittal.pdf","Planning","What Planning checks in plan sets."],
+  ["SF.gov · Get a building permit with In-House Review","https://www.sf.gov/step-by-step--get-building-permit-house-review","All","Forms, Full vs. Site permit, supporting documents."],
+  ["DBI · Residential Pre-Plan Check checklist","https://www.sf.gov/file/residential-pre-plan-check-checklist","DBI","Plan set and supporting document checks."],
+  ["DBI · AB-032, Site Permit Processing","https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_building/0-0-0-94360","DBI","Up-front vs. addenda requirements."],
+  ["SFFD · Plan Check","https://sf-fire.org/services/plan-check","Fire","Fire review scope and deferred permits."],
+  ["Public Works · Permit Application Completeness Guide (Aug 2026)","https://sfpublicworks.org/sites/default/files/PW-Permit-Application-Completeness-Guide-(August-2026)v1.pdf","Public Works","Street, curb cut, sewer, tree and shoring items."],
+  ["SFPUC · Checklist for building permit applications","https://www.sfpuc.gov/sites/default/files/accounts-and-services/SFPUC_Checklist.pdf","SFPUC","Submetering, capacity, stormwater, recycled water."],
+  ["SF Planning · Property Information Map, 230 Anza St","https://sfplanninggis.org/pim/?tab=Property&search=230+ANZA+ST","All","Zoning, environmental layers, past records."],
+  ["Board of Supervisors File No. 250134 · CEQA appeal packet, 2142 22nd St","https://sfbos.archive.sf.gov/sites/default/files/20_bag_031825_250134.pdf","Real record","Includes the Planning Approval Letter for 2024-005274PRJ (Jan 2, 2025)."],
+  ["CEQAnet · Notice of Exemption, 2142 22nd Street (SCH 2025040909)","https://ceqanet.lci.ca.gov/2025040909","Real record","Project description after the appeal: five units, five stackers, 9,195 gsf."],
+  ["SF Planning · Updated Planning Approval process","https://sfplanning.org/updated-planning-approval","Planning","Since Jan 1, 2024, a Planning Approval Letter is required before filing most building permits."],
+  ["City Attorney · AB 1114 public memo (Nov 2023)","https://media.api.sf.gov/documents/2023.11.08-AB-1114-Public-Memo.pdf","All","15-business-day completeness timeline."],
+  ["California Building Code (2025, Title 24 Part 2) with SF amendments","https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_building/0-0-0-1","Plan review","Code sections cited in plan review findings."],
+  ["SF Planning Code","https://codelibrary.amlegal.com/codes/san_francisco/latest/sf_planning/0-0-0-1","Plan review","Height (§260), bird-safe buildings (§139)."]
+];
+
+/* ---------- properties ---------- */
+const PROPS = {};
+PROPS.anza = {
+  key:"anza", real:false, addr:"230 Anza St", hood:"Lone Mountain", bl:"1091/013", pim:"230+ANZA+ST",
+  record:"2026-001608PRJ", recordShort:"2026-001608", recordLabel:"2026-001608PRJ / CUA",
+  sheetAddr:"230 ANZA ST", street:"ANZA STREET", bldgLabel:"(N) 8-STORY BLDG", gm:true, sheetCount:51,
+  coverTitle:"230 ANZA STREET", coverSub:"NEW 8-UNIT RESIDENTIAL BUILDING · BLOCK 1091 LOT 013",
+  facts:[["Work","New building"],["Units","8"],["Height","85 ft, 8 stories"]],
+  programs:{hcsf:true, sb330:true, demo:true, condo:true},
+  progLabels:["Housing Choice-SF Program","SB 330","Demolishes existing building","Condominiums"],
+  scope(p){ let s = "Construct a new 8-story, 8-unit residential building" + (p.condo?" (condominiums)":"") + ", Type III-A over I-A, with 1 basement; fire sprinkler and fire alarm deferred submittal";
+    if (p.demo) s += ", following demolition of the existing two-story building under separate permit";
+    const progs = [p.hcsf && "the Housing Choice-SF Program", p.sb330 && "SB 330"].filter(Boolean);
+    if (progs.length) s += ", per " + progs.join(" and ");
+    return s + ". Planning record 2026-001608PRJ / CUA."; },
+  AUTO, ASK, CISSUES, SHEETS, FINDS, PASSED, docWhy:{}, docEl:{}
+};
+PROPS.st22 = {
+  key:"st22", real:true, addr:"2142 22nd St", hood:"Potrero Hill", bl:"4094/038", pim:"2142+22ND+ST",
+  record:"2024-005274PRJ", recordShort:"2024-005274", recordLabel:"2024-005274PRJ",
+  sheetAddr:"2142 22ND ST", street:"22ND STREET", bldgLabel:"(N) 6-STORY BLDG", gm:false, sheetCount:24,
+  facts:[["Work","New building"],["Units","5 (letter says 4)"],["Height","40 ft, 6 stories over basement"]],
+  programs:{hcsf:false, sb330:false, demo:true, condo:true},
+  progLabels:["RH density exception","Demolishes existing building","Condominiums"],
+  scope(p){ return "Demolish the existing two-story single-family home and construct a new 40-ft, six-story-over-basement residential building with 5 dwelling units" + (p.condo?" (condominiums)":"") + " (1 one-bedroom, 4 three-bedroom) and 5 parking spaces in stackers, under the RH density exception; fire sprinkler deferred submittal. Planning record 2024-005274PRJ."; },
+  pal:{ date:"January 2, 2025", zoning:"RH-3, 40-X", bl:"4094/038",
+    desc:"Demolition of the existing two-story, single-family home and construction of a six-story-over-basement building with four residential condominium units and a four-car garage.",
+    density:"RH density exception (not a density bonus), which allows up to six units on this lot.",
+    ceqa:"Categorical exemption, case 2024-005274ENV. A CEQA appeal (Board File No. 250134) was denied 11–0 by the Board of Supervisors on April 15, 2025.",
+    approves:[["Units","4 condominiums"],["Parking","4-car garage"],["Stories","6 over basement"],["Height district","40-X"]],
+    warn:"<b>Heads up:</b> this letter approves 4 units and a 4-car garage. Your project description says 5 units and 5 parking spaces, matching the City’s later CEQA notice. If Planning approved a revision, you’ll need that letter instead. We’ll flag this in the check.",
+    url:"https://sfbos.archive.sf.gov/sites/default/files/20_bag_031825_250134.pdf", urlLabel:"Board of Supervisors File No. 250134 (PDF). The letter is in the appeal packet." },
+  AUTO:{
+    highrise:{q:"Is the highest occupied floor more than 75 ft above fire department access?", a:"No", v:"no", src:"Planning Approval Letter: 40-X height district", opts:YNU},
+    slope:{q:"How steep is the lot?", a:"Steep", v:"steep", src:"The lot falls toward Kansas St, and the CEQA appeal record discusses steep slopes. Confirm on the Property Information Map.", opts:[["flat","Flat or gentle"],["steep","Steep"],["unsure","Not sure"]]},
+    dig:{q:"Will the work involve excavation or grading?", a:"Yes", v:"yes", src:"Planning Approval Letter: new basement, grading and retaining walls", opts:YNU},
+    lateral:{q:"Will the project include a new or replaced sewer lateral?", a:"Yes", v:"yes", src:"New building replacing the existing home", opts:YNU},
+    sprink:{q:"Will the building have a new fire sprinkler system?", a:"Yes", v:"yes", src:"Required for new multifamily (R-2) buildings", opts:YNU}
+  },
+  ASK:[
+    {k:"unstable", q:"Any signs the ground may be unstable?", h:"Testimony at the CEQA appeal cited a mapped landslide zone and serpentine bedrock. Check the seismic hazard layers on PIM.", opts:YNU},
+    {k:"uses", q:"Could past uses on or near the lot have left soil contamination?", h:"Check the Maher layer on PIM’s Environmental tab.", opts:YNU},
+    {k:"apez", q:"Is the lot in the Air Pollutant Exposure Zone?", h:"The lot is near US-101. Check PIM’s Environmental tab.", opts:YNU},
+    {k:"curb", q:"Will you add or change a curb cut or driveway?", h:"The approval includes a garage, so a curb cut is likely.", opts:YNU},
+    {k:"tree", q:"Is there a street tree within 15 ft of the work?", h:"Count trees along 22nd St and Kansas St.", opts:YNU},
+    {k:"tieback", q:"Will shoring tie-backs extend under the sidewalk?", h:"The uphill neighbor is a six-story building. Your structural engineer will know.", opts:YNU},
+    {k:"dewater", q:"Will groundwater need to be pumped out during excavation?", h:"Your geotechnical report will say.", opts:YNU},
+    {k:"recycled", q:"Is the lot in an SFPUC recycled water use area?", h:"Check the map at sfpuc.gov/RecycledWater.", opts:YNU},
+    {k:"landscape", q:"Will there be 500 sq ft or more of new landscaping?", h:"Include the rear yard and the path to the Kansas St steps.", opts:YNU}
+  ],
+  CISSUES:[
+    {id:"palunits", real:true, fixLabel:"Attach revised approval letter", doc:"arch", t:"Unit count doesn’t match the Planning Approval Letter", d:"cpc", where:"Planning Approval Letter 2024-005274PRJ vs. your scope of work",
+     found:"The approval letter dated January 2, 2025 approves four condominium units and a four-car garage. Your scope of work, and the City’s April 2025 CEQA Notice of Exemption, describe five units and five parking spaces in stackers.",
+     fix:["If Planning approved a revision for five units, attach the revised approval letter.","Otherwise, revise the plans and scope of work to match the four units approved."], src:"Planning Approval Letter 2024-005274PRJ; Notice of Exemption 2024-005274ENV"},
+    {id:"prj", doc:"arch", t:"Planning approval isn’t cited on the cover", d:"dbi", where:"Architectural plans, sheet A-0.0", found:"The cover sheet doesn’t list Planning record 2024-005274PRJ or the approval date.", fix:["Add the record number and approval date to the cover sheet."], src:"DBI Residential Pre-Plan Check checklist"},
+    {id:"pucsign", doc:"puc", t:"SFPUC checklist isn’t signed", d:"puc", where:"SFPUC_Checklist.pdf, page 1", found:"Every question is answered, but the signature and date at the bottom are blank.", fix:["Have the owner or authorized agent sign and date the form.","Upload the signed form."], src:"SFPUC Checklist"},
+    {id:"geo", doc:"geo", t:"Geotechnical report doesn’t address the slope hazards", d:"dbi", where:"Geotech_Report.pdf", found:"The report covers foundations but not slope stability or serpentine rock, which a steep lot with a possible landslide zone needs.", fix:["Ask your geotechnical engineer to add slope stability and rock findings.","Include the signed plan review letter for this plan set."], src:"DBI Residential Pre-Plan Check checklist; Slope Protection checklist"},
+    {id:"pwelev", doc:"civil", t:"Spot elevations stop at the property line", d:"pw", where:"Civil plans, sheet C-1.0", found:"Back-of-walk and top-of-curb elevations end at the side property lines along 22nd St.", fix:["Survey 15 ft past each side property line.","Add existing and proposed elevations no more than 25 ft apart."], src:"Public Works Permit Application Completeness Guide"}
+  ],
+  SHEETS:{
+    "A-1.0":{t:"Site plan", kind:"site22", doc:"arch"},
+    "A-2.1":{t:"Ground floor plan", kind:"plan22", doc:"arch"},
+    "A-3.1":{t:"West elevation", kind:"stepped", doc:"arch"},
+    "S-2.1":{t:"Foundation plan", kind:"struct", doc:"struct"}
+  },
+  FINDS:[
+    {id:"q1", sev:"likely", disc:"Building", d:"dbi", sheet:"A-1.0", box:[55,70,330,110], t:"Second exit discharges to a gravel path",
+     found:"The second means of egress leaves the rear yard on a gravel path to the Kansas Street steps. Exit discharge needs a usable, maintained surface that reaches a public way.",
+     comment:"Provide exit discharge from the second exit to a public way per CBC 1028. Indicate the walking surface, width, slope, lighting and the legal right to use the path across the adjacent right-of-way.",
+     fix:["Show surface, width, slope and lighting for the path.","Document the right to cross the utility right-of-way to the Kansas St steps."], code:"CBC 1028", conf:"Medium"},
+    {id:"q2", sev:"likely", disc:"Building", d:"dbi", sheet:"A-3.1", box:[285,275,430,335], t:"Stories above grade plane not shown on a stepped building",
+     found:"The building steps down the slope, so its story count depends on where the grade plane falls. Six stories over a basement could exceed the limit for its construction type.",
+     comment:"Provide grade plane calculation and the number of stories above grade plane. Confirm construction type and allowable stories per CBC Table 504.4.",
+     fix:["Add a grade plane diagram to the code analysis.","State stories above grade plane and confirm the construction type allows them."], code:"CBC 202 and Table 504.4", conf:"Medium"},
+    {id:"q3", sev:"check", disc:"Planning", d:"cpc", sheet:"A-3.1", box:[742,265,190,290], t:"Height measurement on the slope isn’t shown",
+     found:"In a 40-X district on a steep lot, height is measured from specific points along the slope. The elevation shows the overall height but not the measurement points.",
+     comment:"Show height measured per Planning Code Sec. 260 at each step of the building, with the 40-ft envelope drawn on the elevations and sections.",
+     fix:["Draw the 40-ft envelope on each elevation and section.","Label the measurement points used."], code:"Planning Code §260", conf:"Medium"},
+    {id:"q4", sev:"check", disc:"Fire", d:"sffd", sheet:"A-2.1", box:[205,140,120,140], t:"Top floor may need a standpipe",
+     found:"On the downhill Kansas St side, the top floor may sit more than 30 ft above fire department access. If so, the stair needs a standpipe.",
+     comment:"Verify highest floor level relative to fire department vehicle access. Provide Class I standpipe where required per CBC 905.3.1.",
+     fix:["Dimension the top floor above the lowest fire access point.","Add a standpipe if it is more than 30 ft."], code:"CBC 905.3.1", conf:"Low"},
+    {id:"q5", sev:"check", disc:"Structural", d:"dbi", sheet:"S-2.1", box:[860,90,80,520], t:"Retaining wall at the uphill neighbor",
+     found:"The basement wall along the east property line holds back soil under the six-story building next door. The design should include that building’s load.",
+     comment:"Retaining wall design shall include surcharge from the adjacent building. Provide calculations per CBC 1807.2 and coordinate with the shoring and underpinning plan.",
+     fix:["Add the neighbor’s surcharge to the wall calculations.","Cross-reference the shoring and underpinning plan."], code:"CBC 1807.2", conf:"Medium"},
+    {id:"q6", sev:"check", disc:"Accessibility", d:"dbi", sheet:"A-2.1", box:[90,480,240,110], t:"No accessible route shown to ground-floor units",
+     found:"Ground-floor units in a new multifamily building need an accessible route from the street. The plan doesn’t show one from 22nd St.",
+     comment:"Show accessible route from public sidewalk to covered dwelling unit entrances per CBC 1102A, or document the site impracticality exception.",
+     fix:["Show the route, slopes and landings, or document the site impracticality test."], code:"CBC 1102A", conf:"Medium"}
+  ],
+  PASSED:[
+    ["Unit count within the RH density exception (up to 6)","Planning Approval Letter"],
+    ["Guards at roof decks at least 42 in.","CBC 1015.3"],
+    ["Stair width at least 44 in.","CBC 1011.2"],
+    ["Dwelling unit sound ratings noted (STC/IIC 50)","CBC 1206"],
+    ["Smoke alarms shown in each sleeping room","CBC 907.2.11"]
+  ],
+  docWhy:{ app:"Scope matches the Planning approval and names the demolition.", demo:"For the existing two-story single-family home, built 1910.", shore:"Excavation next to the six-story building uphill.", geo:"Steep lot; the appeal record cites a landslide zone and serpentine rock.", slope:"Required on a steep lot.", art38:"Required if the lot is in the Air Pollutant Exposure Zone.", photos:"The lot from 22nd St, Kansas St and both sides.", planltr:"Record 2024-005274PRJ, dated January 2, 2025." },
+  docEl:{ arch:["Plans match Planning approval 2024-005274PRJ: units, garage, stories","40-ft height measured on a sloping lot","Second means of egress to the Kansas St steps","Utility right-of-way along Kansas St on the site plan","Code analysis: stories above grade plane"] }
+};
+let P = PROPS.st22;
+function setProp(key){ P = PROPS[key]; ({AUTO, ASK, CISSUES, SHEETS, FINDS, PASSED} = P); }
+setProp("st22");
+
+/* ---------- state ---------- */
+const fresh = () => ({
+  step:"project", found:false, pal:"approved", path:null, scopeOk:false, scopeEdit:null, scopeText:null, programs:{...P.programs},
+  answers:{}, overridden:{}, editDetails:false,
+  uploaded:{}, showNotNeeded:false, openDoc:{},
+  scan:"idle", tab:"complete",
+  cRes:{}, cOpen:null, cExplain:{},
+  pRes:{}, pSel:null, pExplain:{}, sheet:"A-2.1", disc:"All", showPassed:false,
+  rechecking:{}, submitted:false, showReviewerView:false,
+  prop:P.key, team:[], assign:{}, upMode:"checklist", gi:-1, gSkip:{}, who:"all"
+});
+let S = fresh();
+let timers = [];
+
+/* ---------- logic ---------- */
+function ans(k){ if (AUTO[k] && !S.overridden[k]) return AUTO[k].v; return S.answers[k] ?? null; }
+function logic(){
+  const k = key => { const v = ans(key); if (key==="slope") return (v==="steep"||v==="unsure")?"req":"no"; return (v==="yes"||v==="unsure")?"req":"no"; };
+  return { site: S.path==="site", k, geo: (k("unstable")==="req"||k("dig")==="req")?"req":"no" };
+}
+function docState(){
+  const L = logic();
+  return DOCS.map(d => ({...d, why:P.docWhy[d.id]||d.why, el:P.docEl[d.id]||d.el||DOC_EL[d.id], n:d.need(L)}));
+}
+function requiredDocs(){ return docState().filter(d => d.n==="req"); }
+function openC(){
+  const req = new Set(requiredDocs().map(d=>d.id));
+  return CISSUES.filter(i => req.has(i.doc) && S.uploaded[i.doc]);
+}
+function planFinds(){
+  const req = new Set(requiredDocs().map(d=>d.id));
+  return FINDS.filter(f => { const doc = SHEETS[f.sheet].doc; return req.has(doc) && S.uploaded[doc]; });
+}
+function blockers(){ return unanswered().length + (S.path?0:1) + (S.scopeOk?0:1); }
+function unanswered(){ return [...ASK.map(a=>a.k), ...Object.keys(S.overridden)].filter(k => ans(k)===null); }
+
+/* ---------- helpers ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const plural = (n,a,b) => n + " " + (n===1?a:(b||a+"s"));
+const DEPT_FULL = {dbi:"Department of Building Inspection", cpc:"Planning Department", sffd:"Fire Department", pw:"Public Works", puc:"Public Utilities Commission", dph:"Department of Public Health", env:"Department of the Environment"};
+const deptTags = ds => `<span class="small" style="font-weight:600">Reviewed by</span> ` + ds.map(d=>`<span class="dept" title="${DEPT_FULL[d]}">${DEPTS[d]}</span>`).join("");
+const ICON = {
+  ok:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>`,
+  miss:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--sheet-soft)" stroke-width="2" stroke-dasharray="3 3" aria-hidden="true"><circle cx="12" cy="12" r="10"/></svg>`,
+  file:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>`,
+  warn:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>`
+};
+function toast(msg){
+  const t = document.getElementById("toast"); t.textContent = msg; t.hidden = false;
+  clearTimeout(toast._t); toast._t = setTimeout(()=>{ t.hidden = true; }, 2600);
+}
+function scope(){ return S.scopeText || P.scope(S.programs); }
+
+/* ---------- plan sheet drawing ---------- */
+function cloudPath(x,y,w,h){
+  const seg = (len) => { const n = Math.max(2, Math.round(len/26)); return {n, d:len/n}; };
+  let p = `M${x},${y}`;
+  const t = seg(w), r1 = t.d*0.58; for(let i=0;i<t.n;i++) p += ` a${r1},${r1} 0 0 1 ${t.d},0`;
+  const rr = seg(h), r2 = rr.d*0.58; for(let i=0;i<rr.n;i++) p += ` a${r2},${r2} 0 0 1 0,${rr.d}`;
+  for(let i=0;i<t.n;i++) p += ` a${r1},${r1} 0 0 1 ${-t.d},0`;
+  for(let i=0;i<rr.n;i++) p += ` a${r2},${r2} 0 0 1 0,${-rr.d}`;
+  return p + "Z";
+}
+function sheetBody(kind){
+  const L = 'stroke="var(--sheet-line)" fill="none"', Sft='stroke="var(--sheet-soft)" fill="none"', F='fill="var(--sheet-fill)" stroke="var(--sheet-soft)"';
+  const bars = (x,y,n,w) => Array.from({length:n},(_,i)=>`<rect x="${x}" y="${y+i*16}" width="${w*(0.6+((i*37)%40)/100)}" height="6" fill="var(--sheet-soft)" opacity=".55"/>`).join("");
+  if (kind==="cover") return `
+    <text x="60" y="95" font-size="30" font-weight="700" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">${P.coverTitle||""}</text>
+    <text x="60" y="122" font-size="14" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">${P.coverSub||""}</text>
+    ${bars(60,150,8,300)}
+    <rect x="420" y="80" width="230" height="250" ${Sft}/>${Array.from({length:12},(_,i)=>`<line x1="420" y1="${100+i*19}" x2="650" y2="${100+i*19}" stroke="var(--sheet-soft)"/>`).join("")}<line x1="490" y1="80" x2="490" y2="330" stroke="var(--sheet-soft)"/>
+    <text x="428" y="96" font-size="11" font-weight="700" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">SHEET INDEX</text>
+    <rect x="680" y="80" width="230" height="160" ${Sft}/><text x="688" y="96" font-size="11" font-weight="700" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">PROJECT SUMMARY</text>${bars(690,112,7,180)}
+    <rect x="60" y="360" width="400" height="260" ${Sft}/><text x="68" y="378" font-size="11" font-weight="700" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">CODE ANALYSIS</text>${bars(70,394,13,320)}
+    <rect x="680" y="270" width="230" height="200" ${F}/><text x="690" y="290" font-size="11" font-weight="700" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">VICINITY MAP</text>
+    <path d="M700 330 H890 M700 380 H890 M760 300 V460 M830 300 V460" stroke="var(--sheet-soft)" stroke-width="6"/>`;
+  if (kind==="site") return `
+    <rect x="60" y="600" width="870" height="60" ${F}/><text x="70" y="636" font-size="13" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">${P.street}</text>
+    <line x1="60" y1="580" x2="930" y2="580" stroke="var(--sheet-line)" stroke-width="2"/>
+    <rect x="180" y="80" width="200" height="480" ${Sft} stroke-dasharray="8 5"/><rect x="620" y="110" width="220" height="450" ${Sft} stroke-dasharray="8 5"/>
+    <text x="210" y="320" font-size="12" fill="var(--sheet-soft)" font-family="Archivo, Arial, sans-serif">(E) NEIGHBOR</text><text x="660" y="320" font-size="12" fill="var(--sheet-soft)" font-family="Archivo, Arial, sans-serif">(E) NEIGHBOR</text>
+    <rect x="390" y="70" width="220" height="500" stroke="var(--sheet-line)" stroke-width="3" fill="var(--sheet-fill)"/>
+    <text x="420" y="320" font-size="14" font-weight="700" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">${P.bldgLabel}</text>
+    <circle cx="470" cy="595" r="14" ${L}/><text x="490" y="600" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">W</text>
+    ${P.gm?`<circle cx="750" cy="495" r="16" ${L}/><text x="738" y="500" font-size="12" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">GM</text>`:""}
+    <circle cx="560" cy="625" r="22" ${Sft}/>`;
+  if (kind==="site22") return `
+    <rect x="60" y="600" width="870" height="60" ${F}/><text x="70" y="636" font-size="13" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">22ND STREET</text>
+    <line x1="60" y1="580" x2="930" y2="580" stroke="var(--sheet-line)" stroke-width="2"/>
+    <rect x="40" y="60" width="140" height="500" fill="var(--sheet-fill)" stroke="var(--sheet-soft)" stroke-dasharray="4 4"/><text x="50" y="320" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">UTILITY R.O.W.</text><text x="50" y="336" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">KANSAS ST STEPS</text>
+    ${Array.from({length:9},(_,i)=>`<line x1="60" y1="${200+i*30}" x2="160" y2="${200+i*30}" stroke="var(--sheet-soft)"/>`).join("")}
+    <rect x="640" y="90" width="220" height="470" ${Sft} stroke-dasharray="8 5"/><text x="660" y="320" font-size="12" fill="var(--sheet-soft)" font-family="Archivo, Arial, sans-serif">(E) 6-STORY NEIGHBOR</text>
+    <rect x="230" y="200" width="380" height="370" stroke="var(--sheet-line)" stroke-width="3" fill="var(--sheet-fill)"/>
+    <text x="300" y="390" font-size="14" font-weight="700" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">${P.bldgLabel}</text>
+    <rect x="230" y="90" width="380" height="110" fill="none" stroke="var(--sheet-soft)"/><text x="380" y="150" font-size="12" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">REAR YARD</text>
+    <path d="M240 130 C 200 120, 170 115, 90 110" fill="none" stroke="var(--sheet-line)" stroke-width="2" stroke-dasharray="3 5"/><text x="70" y="96" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">GRAVEL PATH (2ND EGRESS)</text>
+    <path d="M360 600 v-30" stroke="var(--sheet-line)" stroke-width="2"/><text x="372" y="595" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">CURB CUT</text>`;
+  if (kind==="plan22") return `<rect x="80" y="120" width="560" height="440" stroke="var(--sheet-line)" stroke-width="4" fill="none"/>
+    <rect x="80" y="120" width="230" height="200" ${L} stroke-width="1.5"/><rect x="310" y="120" width="330" height="200" ${L} stroke-width="1.5"/><rect x="80" y="320" width="560" height="140" ${L} stroke-width="1.5"/>
+    <rect x="215" y="150" width="90" height="120" fill="url(#hatch)" stroke="var(--sheet-line)"/><text x="225" y="290" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">STAIR</text>
+    <text x="400" y="230" font-size="13" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">UNIT 101</text><text x="300" y="400" font-size="13" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">GARAGE · 5 STACKERS</text>
+    <text x="120" y="530" font-size="12" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">ENTRY FROM 22ND ST</text><path d="M200 560 v40" stroke="var(--sheet-line)" stroke-width="2"/>
+    <line x1="80" y1="600" x2="900" y2="600" stroke="var(--sheet-line)" stroke-width="2"/>`;
+  if (kind==="stepped") { const steps=[[300,353,240],[400,333,240],[500,314,240],[600,294,240]]; return `<path d="M60 640 L930 470" stroke="var(--sheet-line)" stroke-width="3" fill="none"/><text x="70" y="630" font-size="12" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">KANSAS ST GRADE</text>
+    ${steps.map(([x,top,h])=>`<rect x="${x}" y="${top}" width="100" height="${h}" stroke="var(--sheet-line)" stroke-width="2.5" fill="none"/>${Array.from({length:Math.floor(h/60)},(_,j)=>`<rect x="${x+20}" y="${top+14+j*60}" width="60" height="30" fill="var(--sheet-fill)" stroke="var(--sheet-line)"/>`).join("")}`).join("")}
+    <line x1="760" y1="294" x2="760" y2="534" stroke="var(--sheet-line)"/><path d="M752 294 H768 M752 534 H768" stroke="var(--sheet-line)"/><line x1="700" y1="294" x2="752" y2="294" stroke="var(--sheet-soft)" stroke-dasharray="4 4"/>
+    <text x="772" y="410" font-size="13" font-weight="700" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">OVERALL HT</text><text x="772" y="428" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">40-X DISTRICT</text>`; }
+  if (kind==="plan") { const rooms=[[80,120,110,200],[190,120,150,200],[340,120,180,200],[520,120,150,200],[670,120,260,200],[80,320,250,230],[330,320,280,230],[610,320,320,230]];
+    return `<rect x="80" y="120" width="850" height="430" stroke="var(--sheet-line)" stroke-width="4" fill="none"/>
+    ${rooms.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" ${L} stroke-width="1.5"/>`).join("")}
+    <rect x="215" y="150" width="90" height="120" fill="url(#hatch)" stroke="var(--sheet-line)"/><rect x="420" y="150" width="90" height="120" fill="url(#hatch)" stroke="var(--sheet-line)"/>
+    <text x="225" y="290" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">STAIR 1</text><text x="430" y="290" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">STAIR 2</text>
+    <rect x="575" y="165" width="65" height="90" ${L}/><path d="M575 165 L640 255 M640 165 L575 255" stroke="var(--sheet-soft)"/><text x="582" y="285" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">ELEV</text>
+    <text x="700" y="230" font-size="13" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">UNIT 201</text><text x="430" y="440" font-size="13" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">LIVING</text>
+    <line x1="80" y1="90" x2="930" y2="90" stroke="var(--sheet-soft)"/><text x="470" y="84" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">100'-0"</text>`; }
+  if (kind==="elev") { const fl=[]; for(let i=0;i<8;i++){ const y=560-i*58; fl.push(`<line x1="380" y1="${y}" x2="620" y2="${y}" stroke="var(--sheet-soft)"/>`); for(let j=0;j<3;j++) fl.push(`<rect x="${398+j*76}" y="${y-48}" width="62" height="40" fill="var(--sheet-fill)" stroke="var(--sheet-line)"/>`);}
+    return `<line x1="60" y1="620" x2="930" y2="620" stroke="var(--sheet-line)" stroke-width="3"/>
+    <rect x="160" y="420" width="210" height="200" ${Sft} stroke-dasharray="8 5"/><rect x="630" y="360" width="200" height="260" ${Sft} stroke-dasharray="8 5"/>
+    <rect x="380" y="100" width="240" height="520" stroke="var(--sheet-line)" stroke-width="3" fill="none"/>
+    <rect x="460" y="60" width="80" height="40" ${L}/>${fl.join("")}
+    <line x1="660" y1="100" x2="660" y2="620" stroke="var(--sheet-line)"/><path d="M652 100 H668 M652 620 H668" stroke="var(--sheet-line)"/>
+    <text x="672" y="112" font-size="13" font-weight="700" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">86'-4" T.O. ROOF</text>
+    <line x1="560" y1="115" x2="900" y2="115" stroke="var(--sheet-soft)" stroke-dasharray="10 6"/><text x="760" y="140" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">85'-0" HEIGHT LIMIT</text>`; }
+  if (kind==="side") { const w=[]; for(let i=0;i<6;i++) w.push(`<rect x="${330+(i%2)*120}" y="${170+Math.floor(i/2)*110}" width="70" height="55" fill="var(--sheet-fill)" stroke="var(--sheet-line)"/>`);
+    return `<line x1="60" y1="620" x2="930" y2="620" stroke="var(--sheet-line)" stroke-width="3"/>
+    <rect x="90" y="100" width="820" height="520" stroke="var(--sheet-line)" stroke-width="3" fill="none"/>
+    ${Array.from({length:7},(_,i)=>`<line x1="90" y1="${165+i*65}" x2="910" y2="${165+i*65}" stroke="var(--sheet-soft)"/>`).join("")}${w.join("")}
+    <text x="620" y="300" font-size="13" font-weight="700" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">WALL AT PROPERTY LINE</text><text x="620" y="320" font-size="12" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">FSD = 0'-0"</text>`; }
+  if (kind==="unit") return `<rect x="120" y="100" width="760" height="520" stroke="var(--sheet-line)" stroke-width="4" fill="none"/>
+    <line x1="460" y1="100" x2="460" y2="620" ${L} stroke-width="2"/><line x1="460" y1="420" x2="880" y2="420" ${L} stroke-width="2"/>
+    <rect x="690" y="270" width="160" height="130" ${L}/><text x="705" y="345" font-size="12" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">TUB</text>
+    <rect x="510" y="330" width="70" height="60" ${L}/><circle cx="545" cy="358" r="16" ${L}/><text x="515" y="320" font-size="11" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">LAV</text>
+    <path d="M470 270 A110 110 0 0 1 580 380" ${L} stroke-dasharray="6 4"/><line x1="470" y1="270" x2="470" y2="380" ${L} stroke-width="2"/>
+    <text x="200" y="360" font-size="14" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">BEDROOM</text><text x="620" y="520" font-size="14" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">KITCHEN</text>`;
+  if (kind==="struct") { const g=[]; for(let i=0;i<6;i++){ const x=110+i*160; g.push(`<line x1="${x}" y1="80" x2="${x}" y2="620" stroke="var(--sheet-soft)" stroke-dasharray="14 6"/><circle cx="${x}" cy="70" r="14" ${L}/><text x="${x-4}" y="75" font-size="12" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">${i+1}</text>`);}
+    return g.join("") + `<rect x="100" y="110" width="820" height="480" stroke="var(--sheet-line)" stroke-width="4" fill="url(#hatch)" fill-opacity=".35"/>
+    ${[150,310,470,630,790].map(x=>[170,350,530].map(y=>`<circle cx="${x}" cy="${y}" r="12" fill="var(--sheet-line)"/>`).join("")).join("")}
+    <text x="400" y="650" font-size="12" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">MAT FOUNDATION W/ DRILLED PIERS</text>`; }
+  return "";
+}
+function sheetSVG(sheet, finds, sel){
+  const s = SHEETS[sheet];
+  const clouds = finds.filter(f=>f.sheet===sheet).map(f=>{
+    const n = FINDS.indexOf(f)+1, st = S.pRes[f.id] ? "done" : (f.sev==="check"?"check":"");
+    const [x,y,w,h] = f.box;
+    return `<g class="cloud-hit" data-act="psel" data-id="${f.id}" role="button" tabindex="0" aria-label="Finding ${n}: ${esc(f.t)}">
+      <path class="cloud ${st} ${sel===f.id?"sel":""}" d="${cloudPath(x,y,w,h)}"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>
+      <circle cx="${x+w+6}" cy="${y-6}" r="21" fill="${st==="done"?"var(--green)":(f.sev==="check"?"var(--amber)":"var(--red)")}"/>
+      <text x="${x+w+6}" y="${y+1}" text-anchor="middle" font-size="21" font-weight="800" fill="var(--sheet)" font-family="Archivo, Arial, sans-serif">${n}</text></g>`;
+  }).join("");
+  return `<svg viewBox="0 0 1100 712" role="img" aria-label="Sheet ${sheet}, ${esc(s.t)}, with reviewer markups">
+    <defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="var(--sheet-soft)" stroke-width="2"/></pattern></defs>
+    <rect x="16" y="16" width="1068" height="680" stroke="var(--sheet-line)" stroke-width="2" fill="none"/>
+    <rect x="950" y="16" width="134" height="680" stroke="var(--sheet-line)" stroke-width="2" fill="none"/>
+    <text x="962" y="48" font-size="12" font-weight="700" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">${P.sheetAddr}</text>
+    <text x="962" y="66" font-size="10" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">SAN FRANCISCO CA</text>
+    <rect x="962" y="470" width="110" height="110" stroke="var(--sheet-soft)" stroke-dasharray="4 4" fill="none"/>
+    <text x="970" y="606" font-size="10" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">${esc(s.t.toUpperCase())}</text>
+    <text x="962" y="670" font-size="34" font-weight="800" fill="var(--sheet-line)" font-family="Archivo, Arial, sans-serif">${sheet}</text>
+    ${sheetBody(s.kind)}${clouds}</svg>`;
+}
+
+/* ---------- rail ---------- */
+const STEPS = [["project","Project","Address and Planning approval"],["upload","Upload","Your application package"],["check","Check","Completeness and plan review"],["submit","Submit","Send to the Permit Center"]];
+function reach(step){
+  if (step==="project") return true;
+  if (step==="upload") return S.found && blockers()===0;
+  if (step==="check") return reach("upload") && Object.keys(S.uploaded).length>0 && S.scan!=="idle";
+  if (step==="submit") return reach("check") && S.scan==="done";
+}
+function renderRail(){
+  const ci = STEPS.findIndex(s=>s[0]===S.step);
+  document.getElementById("rail").innerHTML = STEPS.map(([k,t,d],i)=>{
+    const lock = k==="submit" && S.found && S.pal!=="approved";
+    const cls = i===ci?"cur":(i<ci && reach(k)?"done":(lock?"lock":""));
+    const ok = reach(k) && i!==ci;
+    return `<li class="${cls}"><button data-act="go" data-step="${k}" ${ok?"":"disabled"} ${i===ci?'aria-current="step"':""}>
+      <span class="n">${i<ci?"✓":i+1}</span><span class="t"><b>${t}</b><span>${lock?"Needs Planning approval":d}</span></span></button></li>`;
+  }).join("");
+}
+
+/* ---------- Planning approval gate ---------- */
+function vPalReal(){
+  const a = P.pal;
+  return `<section class="panel" aria-labelledby="pal-h"><div class="pal ok"><span class="badge">${ICON.ok}</span>
+      <h2 id="pal-h" style="font-size:19px">Planning Approval Letter found</h2>
+      <p class="sub">Record ${P.record} · dated ${a.date} · ${a.zoning} · Block/lot ${a.bl}</p>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:10px">
+        <p class="scope">${a.desc}</p>
+        <div class="fact-grid" style="border:1px solid var(--rule);border-radius:6px;overflow:hidden">${a.approves.map(([k,v])=>`<div class="fact" style="padding:10px 14px"><span>${k}</span><b style="font-size:15px">${v}</b></div>`).join("")}</div>
+        ${a.warn?`<div class="notice warn">${ICON.warn.replace(/var\(--red\)/g,"var(--amber)")}<span>${a.warn}</span></div>`:""}
+        <p class="sub"><b style="color:var(--ink)">Density:</b> ${a.density}</p>
+        <p class="sub"><b style="color:var(--ink)">Environmental review:</b> ${a.ceqa}</p>
+        <div class="doc" style="border:1px solid var(--rule);border-radius:8px;padding:12px 14px;background:var(--surface-2)">
+          <span class="ic">${ICON.file}</span><span class="dt">Planning_Approval_Letter_${P.record}.pdf</span><span class="dr"><span class="tag ok">Attached</span></span>
+          <span class="dm"><a href="${a.url}" target="_blank" rel="noopener" style="font-size:14px;font-weight:600">Open the public record</a><span class="small">${a.urlLabel}</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="scen"><span class="tag need">Real record</span><span class="small">From public City records. We check your package against what this letter approves. In the live tool the letter would come straight from Planning’s system.</span></div></section>`;
+}
+function vPal(){
+  if (P.real) return vPalReal();
+  const scen = `<div class="scen"><span class="small" style="font-weight:600">Prototype: try a scenario</span>${[["approved","Approved"],["review","Still in Planning review"],["none","No Planning application"]].map(([v,l])=>`<button class="chip" data-act="pal" data-v="${v}" aria-pressed="${S.pal===v}">${l}</button>`).join("")}</div>`;
+  let body;
+  if (S.pal==="approved") body = `<div class="pal ok"><span class="badge">${ICON.ok}</span>
+      <h2 id="pal-h" style="font-size:19px">Planning approval found</h2>
+      <p class="sub">Record 2026-001608PRJ with Conditional Use Authorization, approved. We attached the approval letter to your package and will check that your plans match it.</p>
+      <p class="small">Sample record for this prototype.</p></div>`;
+  else if (S.pal==="review") body = `<div class="pal wait"><span class="badge">${ICON.warn.replace(/var\(--red\)/g,"var(--amber)")}</span>
+      <h2 id="pal-h" style="font-size:19px">Planning hasn’t approved this project yet</h2>
+      <p class="sub">Record 2026-001608PRJ is still in Planning review. New buildings need Planning approval before you can submit a building permit. You can check your package now so it’s ready, but you can’t submit until the approval letter is issued.</p>
+      <p class="small">If Planning approves changes to units, height or massing, re-run the check against the approved plans.</p></div>`;
+  else body = `<div class="pal none"><span class="badge">${ICON.warn}</span>
+      <h2 id="pal-h" style="font-size:19px">No Planning approval on file</h2>
+      <p class="sub">A new building needs Planning approval before you apply for a building permit. Here’s the order:</p>
+      <ol><li>Submit a Planning project application (PRJ) and get it deemed complete.</li><li>Planning reviews the project and issues an approval letter or motion.</li><li>Come back here to check and submit your building permit package.</li></ol>
+      <p class="small" style="margin-top:6px">Interior alterations, ADUs and other work without a Planning entitlement skip this step. Planning reviews them inside the building permit instead.</p></div>`;
+  return `<section class="panel" aria-labelledby="pal-h">${body}${scen}</section>`;
+}
+
+/* ---------- confirm application ---------- */
+function vConfirm(){
+  const left = (S.path?0:1) + (S.scopeOk?0:1);
+  const src = P.real ? "the Planning Approval Letter and later public records" : S.pal==="approved" ? "Planning record "+P.recordShort : "your Planning application";
+  const progSrc = P.real || S.pal==="approved" ? "From the Planning approval." : S.pal==="review" ? "From your Planning application. They may change if Planning’s approval does." : "From your project description.";
+  const editing = S.scopeEdit !== null;
+  return `<section class="panel" aria-labelledby="conf-h">
+    <div class="panel-h"><div><h2 id="conf-h">Confirm your application</h2><p class="sub">Two things to settle before we build your document list.</p></div>
+      <span class="tag ${left?"warn":"ok"}">${left?left+" left":"Done"}</span></div>
+    <div class="panel-b" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap"><h3 id="scope-h">Scope of work</h3>${editing?"":`<button class="link" data-act="scopeedit">Edit</button>`}</div>
+      <p class="sub">We drafted this from ${src}. It must match the scope on your building permit application form.</p>
+      ${editing?`<label for="scope-ta" class="visually-hidden">Scope of work</label><textarea id="scope-ta" data-input="scopeEdit" style="width:100%;min-height:110px;padding:10px 12px;font-size:15px;resize:vertical">${esc(S.scopeEdit)}</textarea>
+        <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" data-act="scopesave">Save and confirm</button><button class="ghost" data-act="scopecancel">Cancel</button></div>`
+      :`<p class="scope">${esc(scope())}</p>
+        <button class="chip" style="align-self:flex-start;display:inline-flex;gap:8px;align-items:center" data-act="scopeok" aria-pressed="${S.scopeOk}">${S.scopeOk?"✓":"○"} This matches my application form</button>`}
+      ${S.scopeText?`<p class="small">You edited this scope. Intake will compare it with the Planning approval.</p>`:""}
+    </div>
+    <div class="panel-b" style="border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:8px">
+      <h3>Programs on this permit</h3>
+      <div class="chips">${P.progLabels.filter((l,i)=>P.key!=="anza"||[S.programs.hcsf,S.programs.sb330,S.programs.demo,S.programs.condo][i]).map(l=>`<span class="tag need" style="font-size:13.5px;padding:5px 11px">${l}</span>`).join("")}</div>
+      <p class="small">${progSrc} If these look wrong, contact your planner before you submit. They can’t be changed here.</p>
+    </div>
+    <div class="q" style="border-top:1px solid var(--rule)"><span class="qt" id="q-path">Full permit or site permit?</span>
+      <span class="qh">A full permit includes structural, MEP and Title 24 plans now. A site permit starts with architectural plans and adds the rest later as addenda, which lets you start sooner but adds review rounds. You can’t switch after you submit.</span>
+      <div class="seg" role="group" aria-labelledby="q-path">${[["full","Full permit"],["site","Site permit"]].map(([v,l])=>`<button data-act="path" data-v="${v}" aria-pressed="${S.path===v}">${l}</button>`).join("")}</div></div>
+  </section>`;
+}
+
+/* ---------- step 1: project ---------- */
+function vProject(){
+  const q = (k, text, help, opts) => `<div class="q"><span class="qt" id="q-${k}">${text}</span><span class="qh">${help}</span>
+    <div class="seg" role="group" aria-labelledby="q-${k}">${opts.map(([v,l])=>`<button data-act="ans" data-k="${k}" data-v="${v}" aria-pressed="${ans(k)===v}">${l}</button>`).join("")}</div></div>`;
+  const asked = [...ASK, ...Object.keys(S.overridden).map(k=>({k, q:AUTO[k].q, h:"You changed this from the City’s answer.", opts:AUTO[k].opts}))];
+  const autos = Object.keys(AUTO).filter(k=>!S.overridden[k]);
+  const left = unanswered().length, total = blockers();
+  const PR = S.programs;
+  return `<div class="page">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <h1>Find problems before intake does</h1>
+      <p class="lede">Check that your package is complete and catch the code issues reviewers usually flag. It takes about 10 minutes and nothing is sent until you submit.</p>
+    </div>
+    <section class="panel"><div class="panel-b" style="display:flex;flex-direction:column;gap:10px">
+      <label for="addr" style="font-weight:650">Project address, block/lot or permit number</label>
+      <div class="search"><input id="addr" value="${P.addr}" autocomplete="off"><button class="btn" data-act="find">${S.found?"Search again":"Find project"}</button></div>
+      <div class="chips" style="align-items:center"><span class="small">Try</span><button class="chip" data-act="try" data-v="st22" aria-pressed="${S.found&&P.key==="st22"}">2142 22nd St · real approval letter</button><button class="chip" data-act="try" data-v="anza" aria-pressed="${S.found&&P.key==="anza"}">230 Anza St · sample scenarios</button></div>
+    </div></section>
+    ${S.found ? `
+    ${vPal()}
+    <section class="panel" aria-labelledby="proj-h">
+      <div class="panel-h"><div><h2 id="proj-h">${P.addr}</h2><p class="sub">${P.hood} · Block/lot ${P.bl} · ${S.pal==="none"?"No Planning record on file":S.pal==="review"?"From your Planning application (may change)":P.real?"Latest public project description":"From Planning record "+P.recordShort}</p></div>
+        <a href="https://sfplanninggis.org/pim/?tab=Property&search=${P.pim}" target="_blank" rel="noopener" class="sub" style="color:var(--navy);font-weight:600">View on Property Information Map</a></div>
+      <div class="fact-grid">
+        ${P.facts.map(([k,v])=>`<div class="fact"><span>${k}</span><b>${v}</b></div>`).join("")}
+        <div class="fact"><span>Permit type</span><b style="${S.path?"":"color:var(--amber)"}">${S.path==="full"?"Full permit":S.path==="site"?"Site permit":"Not chosen yet"}</b></div>
+      </div>
+    </section>
+    ${vConfirm()}
+    <section class="panel" aria-labelledby="qs-h">
+      <div class="panel-h"><div><h2 id="qs-h">${asked.length===1?"One question only you can answer":plural(asked.length,"question")+" only you can answer"}</h2>
+        <p class="sub">They decide which reports and forms you need. “Not sure” counts as yes, so you won’t come up short.</p></div>
+        <span class="tag ${left?"warn":"ok"}">${left?left+" left":"All answered"}</span></div>
+      ${asked.map(a=>q(a.k,a.q,a.h,a.opts)).join("")}
+      <details class="disc" style="border-top:1px solid var(--rule)">
+        <summary><span>${plural(autos.length,"answer")} filled in from City records</span></summary>
+        ${autos.map(k=>`<div class="auto-row"><div><div style="font-weight:600">${AUTO[k].q} <span class="tag ok" style="margin-left:6px">${AUTO[k].a}</span></div><div class="small">${AUTO[k].src}</div></div><button class="link" data-act="override" data-k="${k}">Change</button></div>`).join("")}
+      </details>
+    </section>
+    <div class="actions"><span class="sub">${total?`Finish ${total===1?"the last item":total+" more items"} above to build your document list.`:S.pal==="approved"?"Next, we’ll build your document list.":"You can prepare and check your package now. Submitting opens once Planning approves."}</span>
+      <button class="btn" data-act="go" data-step="upload" ${total?"disabled":""}>${S.pal==="approved"?"Continue to upload":"Prepare my package anyway"}</button></div>` : ""}
+  </div>`;
+}
+
+/* ---------- step 2: upload ---------- */
+function vUpload(){
+  const all = docState();
+  const req = all.filter(d=>d.n==="req");
+  const up = req.filter(d=>S.uploaded[d.id]).length;
+  const notNeeded = all.filter(d=>d.n!=="req");
+  const docRow = d => {
+    const has = !!S.uploaded[d.id], open = !!S.openDoc[d.id];
+    return `<div class="doc">
+      <span class="ic">${has?ICON.ok:ICON.miss}</span>
+      <span class="dt">${d.t}</span>
+      <span class="dr">${has?`<span class="tag ok">${d.id==="planltr"?"From Planning":"Uploaded"}</span>`:d.id==="planltr"?`<span class="tag warn">${S.pal==="review"?"Waiting on Planning":"Planning approval needed"}</span>`:`<button class="btn sm line" data-act="upone" data-id="${d.id}">Upload</button>`}</span>
+      <span class="dm">${has?`<span class="fn">${d.id==="planltr"?"Attached automatically from record "+P.recordShort:d.file+(d.meta?" · "+d.meta:"")}</span>`:`<span class="sub">${d.id==="planltr"?"Attached automatically once Planning issues it.":d.why}</span>`}</span>
+      ${!has && ACCT ? `<span class="dm">${assignSelect(d)}</span>` : has && S.assign[d.id] && member(S.assign[d.id]) ? `<span class="dm"><span class="small">Assigned to ${esc(member(S.assign[d.id]).name)}</span></span>` : ""}
+      <span class="dm">${deptTags(d.d)}${d.el?`<button class="link" style="font-size:13px" data-act="doc" data-id="${d.id}" aria-expanded="${open}">${open?"Hide what we check":"What we check ("+d.el.length+")"}</button>`:""}</span>
+      ${open&&d.el?`<ul class="el">${d.el.map(e=>`<li>${e}</li>`).join("")}</ul>`:""}
+    </div>`;
+  };
+  const cats = ["plans","forms","reports"].map(c=>{
+    const ds = req.filter(d=>d.cat===c && (S.who==="all" || (S.who==="none" ? !S.assign[d.id] : S.assign[d.id]===S.who))); if (!ds.length) return "";
+    const u = ds.filter(d=>S.uploaded[d.id]).length;
+    const sorted = [...ds].sort((a,b)=>(S.uploaded[a.id]?1:0)-(S.uploaded[b.id]?1:0));
+    const key = "cat_"+c, openDefault = u<ds.length;
+    const isOpen = S.openDoc[key]===undefined ? openDefault : S.openDoc[key];
+    return `<section class="panel"><details class="disc" ${isOpen?"open":""} data-catkey="${key}"><summary><span>${CAT[c]}</span><span class="sub" style="margin-left:auto;font-weight:600">${u===ds.length?"All "+ds.length+" uploaded":(ds.length-u)+" of "+ds.length+" still needed"}</span></summary><div style="border-top:1px solid var(--rule)">${sorted.map(docRow).join("")}</div></details></section>`;
+  }).join("");
+  const head = `<div style="display:flex;justify-content:space-between;gap:16px;align-items:flex-end;flex-wrap:wrap">
+      <div style="display:flex;flex-direction:column;gap:12px;max-width:62ch"><h1>Upload your package</h1>
+      <p class="lede">For this project you need ${plural(req.length,"document")}. ${S.upMode==="guided"?"We’ll walk you through them one at a time.":"Drop everything at once and we’ll sort each file into place."}</p></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><span class="small" style="font-weight:650" id="mode-l">How do you want to work?</span>
+        <div class="modeseg" role="group" aria-labelledby="mode-l"><button data-act="upmode" data-v="checklist" aria-pressed="${S.upMode==="checklist"}">Checklist</button><button data-act="upmode" data-v="guided" aria-pressed="${S.upMode==="guided"}">One at a time</button></div></div>
+    </div>`;
+  if (S.upMode==="guided") return `<div class="page">${head}${vGuided(req)}
+    <div class="actions"><button class="ghost" data-act="go" data-step="project">Back to project</button>${up?`<button class="link" data-act="runcheck">Check what I have so far</button>`:""}</div></div>`;
+  const whoChips = ACCT && S.team.length>1 ? `<div class="chips" role="group" aria-label="Show documents for" style="align-items:center"><span class="small" style="font-weight:650">Show</span>${[["all","Everything"],...S.team.map(m=>[m.id, m.id==="me"?"Mine":m.name]),["none","Unassigned"]].map(([v,l])=>`<button class="chip" data-act="who" data-v="${v}" aria-pressed="${S.who===v}">${esc(l)}</button>`).join("")}</div>` : "";
+  return `<div class="page">
+    ${head}
+    ${vTeam(req)}
+    <button class="drop" data-act="upall">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:17px">Drop files here, or browse</b><span class="sub">PDF, unlocked, full scale, under 250 MB each. In this prototype, clicking loads a sample package that’s missing two files.</span></span>
+    </button>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:600"><span>${up} of ${req.length} uploaded</span><span class="sub">You can check what you have now and add the rest later.</span></div>
+      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${req.length}" aria-valuenow="${up}"><i style="width:${Math.round(up/req.length*100)}%"></i></div>
+    </div>
+    ${whoChips}
+    ${cats || `<div class="panel panel-b sub">Nothing here for this filter.</div>`}
+    <div class="actions"><button class="ghost" data-act="go" data-step="project">Back</button>
+      <button class="btn" data-act="runcheck" ${up?"":"disabled"}>${up===0?"Upload a file to check it":up<req.length?"Check "+plural(up,"uploaded file"):"Check my package"}</button></div>
+  </div>`;
+}
+
+/* ---------- step 3: check ---------- */
+function vCheck(){
+  if (S.scan==="running") {
+    const up = Object.keys(S.uploaded).length;
+    return `<div class="page"><h1>Checking your package</h1>
+      <p class="lede">Reading ${plural(up,"file")}: sheet indexes, title blocks, forms and drawings. This is the same review intake and plan checkers will do.</p>
+      <section class="panel scan" aria-live="polite">
+        <div class="scan-line"><b>Completeness</b><div class="meter"><i id="m1" style="width:4%"></i></div><span class="sub" id="m1t">…</span></div>
+        <p class="small" style="margin-top:-8px">Right documents, filled out and signed, matching each other</p>
+        <div class="scan-line"><b>Plan review</b><div class="meter"><i id="m2" style="width:2%"></i></div><span class="sub" id="m2t">…</span></div>
+        <p class="small" style="margin-top:-8px">${P.sheetCount} sheets against building, fire, planning, accessibility and structural rules</p>
+      </section></div>`;
+  }
+  const cs = openC(), cOpen = cs.filter(i=>!S.cRes[i.id]);
+  const req = requiredDocs(), missing = req.filter(d=>!S.uploaded[d.id]);
+  const ps = planFinds(), pOpen = ps.filter(f=>!S.pRes[f.id]);
+  const likely = pOpen.filter(f=>f.sev==="likely").length;
+  const cBlocking = cOpen.length + missing.length;
+  const tabs = `<div class="summary" role="tablist" aria-label="Check results">
+    <button class="sum" role="tab" aria-selected="${S.tab==="complete"}" data-act="tab" data-v="complete">
+      <span class="k">Completeness</span>
+      <span class="v" style="color:${cBlocking?"var(--red)":"var(--green)"}">${cBlocking?plural(cBlocking,"item")+" to fix":"Complete"}</span>
+      <span class="d">${cBlocking?`${plural(cOpen.length,"problem")} in your files${missing.length?`, ${plural(missing.length,"file")} not uploaded`:""}. These must be resolved before you submit.`:"Every required document is here and filled out."}</span></button>
+    <button class="sum" role="tab" aria-selected="${S.tab==="plan"}" data-act="tab" data-v="plan">
+      <span class="k">Plan review</span>
+      <span class="v" style="color:${pOpen.length?"var(--amber)":"var(--green)"}">${pOpen.length?plural(pOpen.length,"likely comment"):"No open findings"}</span>
+      <span class="d">${pOpen.length?`${likely} likely corrections, ${pOpen.length-likely} worth a look. Optional, but each one you fix is a round of review you may avoid.`:"Every finding has a response."}</span></button>
+  </div>`;
+  return `<div class="page wide">
+    <div style="display:flex;flex-direction:column;gap:10px;max-width:960px">
+      <h1>${cBlocking?"Here’s what to fix":"Your package is complete"}</h1>
+      <p class="lede">${P.real?"The Planning approval and project facts come from public records. File contents are samples, since no real plan set is loaded.":"Sample results for this prototype."} The tool flags and explains; City staff make every decision.</p>
+    </div>
+    ${S.pal!=="approved"?`<div class="notice warn">${ICON.warn.replace(/var\(--red\)/g,"var(--amber)")}<span><b>You can’t submit yet.</b> ${S.pal==="review"?"Planning is still reviewing record ${P.recordShort}. Fix what you can now; the approval letter attaches itself when it’s issued.":"This project has no Planning approval. Results here show what your building permit package will need later."}</span></div>`:""}
+    ${tabs}
+    <div role="tabpanel">${S.tab==="complete"?vComplete(cs,missing):vPlan(ps)}</div>
+    <div class="actions" style="max-width:none"><button class="ghost" data-act="go" data-step="upload">Back to upload</button>
+      <span style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        ${cBlocking?`<span class="sub">${S.pal==="approved"?"Resolve the completeness items to submit.":"Submitting opens once Planning approves."}</span>`:""}
+        <button class="btn ${cBlocking?"":"go"}" data-act="go" data-step="submit" ${cBlocking?"disabled":""}>Review and submit</button></span></div>
+  </div>`;
+}
+function vComplete(cs, missing){
+  const open = cs.filter(i=>!S.cRes[i.id]), done = cs.filter(i=>S.cRes[i.id]);
+  const item = i => {
+    const sel = S.cOpen===i.id, busy = S.rechecking[i.id], ex = S.cExplain[i.id];
+    return `<div class="find ${sel?"sel":""}">
+      <button data-act="copen" data-id="${i.id}" aria-expanded="${sel}"><span>${ICON.warn}</span><span class="ft">${i.t}</span><span class="tag bad">Must fix</span>
+        <span class="fm"><span>${i.where}</span><span class="dept">${DEPTS[i.d]}</span>${P.real?(i.real?`<span class="tag need">From public records</span>`:`<span class="tag mute">Sample</span>`):""}</span></button>
+      ${sel?`<div class="fdetail">
+        <div><h4>What we found</h4><p>${i.found}</p></div>
+        <div><h4>How to fix it</h4><ol>${i.fix.map(f=>`<li>${f}</li>`).join("")}</ol></div>
+        <p class="small">Rule: ${i.src}. If left as is, intake marks the application incomplete and the 15-business-day review restarts.</p>
+        ${ex!==undefined?`<label for="cx-${i.id}" style="font-weight:600;font-size:15px">Explain for the intake reviewer</label>
+          <textarea id="cx-${i.id}" data-input="cExplain" data-id="${i.id}">${esc(ex)}</textarea>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" data-act="cexplainsave" data-id="${i.id}">Save explanation</button><button class="ghost" data-act="cexplaincancel" data-id="${i.id}">Cancel</button></div>`
+        :`<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" data-act="cfix" data-id="${i.id}" ${busy?"disabled":""}>${busy?"Re-checking…":(i.fixLabel||"Upload revised file")}</button><button class="btn sm line" data-act="cexplain" data-id="${i.id}">This doesn’t apply</button></div>`}
+      </div>`:""}
+    </div>`;
+  };
+  return `<div style="display:flex;flex-direction:column;gap:16px">
+    ${open.length?`<section class="panel"><div class="panel-h"><h3>Problems in your files</h3><span class="sub">${plural(open.length,"item")}</span></div>${open.map(item).join("")}</section>`:""}
+    ${missing.length?`<section class="panel"><div class="panel-h"><div><h3>Not uploaded yet</h3><p class="sub">Not errors, just what’s left. You need these to submit.</p></div><button class="btn sm line" data-act="noop">Send list to my team</button></div>
+      ${missing.map(d=>`<div class="doc"><span class="ic">${ICON.miss}</span><span class="dt">${d.t}</span><span class="dr">${d.id==="planltr"?`<span class="tag warn">${S.pal==="review"?"Waiting on Planning":"Planning approval needed"}</span>`:`<button class="btn sm" data-act="upone" data-id="${d.id}" ${S.rechecking[d.id]?"disabled":""}>${S.rechecking[d.id]?"Checking…":"Upload"}</button>`}</span><span class="dm"><span class="sub">${d.why}</span> ${deptTags(d.d)}</span></div>`).join("")}</section>`:""}
+    ${done.length?`<section class="panel"><div class="panel-h"><h3>Resolved</h3><span class="sub">${done.length}</span></div>${done.map(i=>`<div class="row"><span>${i.t}</span><span class="tag ${S.cRes[i.id]==="fixed"?"ok":"warn"}">${S.cRes[i.id]==="fixed"?"Fixed":"Explained"}</span></div>`).join("")}</section>`:""}
+    ${!open.length&&!missing.length?`<div class="notice">${ICON.ok}<span>Every required document is uploaded and passes intake’s checks. Look at the plan review findings, or go straight to submit.</span></div>`:""}
+  </div>`;
+}
+function vPlan(ps){
+  if (!ps.length) return `<div class="notice">Upload your architectural plans to run plan review.</div>`;
+  const discs = ["All", ...[...new Set(ps.map(f=>f.disc))]];
+  const shown = ps;
+  const sheets = [...new Set(ps.map(f=>f.sheet))];
+  if (!sheets.includes(S.sheet)) S.sheet = sheets[0];
+  const order = f => (S.pRes[f.id]?2:0) + (f.sev==="likely"?0:1);
+  const list = [...shown].sort((a,b)=>order(a)-order(b)).map(f=>[f,(()=>{
+    const n = FINDS.indexOf(f)+1, sel = S.pSel===f.id, r = S.pRes[f.id], ex = S.pExplain[f.id];
+    return `<div class="find ${sel?"sel":""}" id="find-${f.id}">
+      <button data-act="psel" data-id="${f.id}" aria-expanded="${sel}"><span class="num ${r?"done":(f.sev==="check"?"check":"")}">${n}</span><span class="ft">${f.t}</span>
+        ${r?`<span class="tag ok">${{fixed:"Fixed",explained:"Explained",ignored:"Dismissed"}[r]}</span>`:`<span class="tag ${f.sev==="likely"?"bad":"warn"}">${f.sev==="likely"?"Likely correction":"Worth a look"}</span>`}
+        <span class="fm"><span>Sheet ${f.sheet}</span><span>${f.code}</span><span class="dept">${DEPTS[f.d]}</span></span></button>
+      ${sel?`<div class="fdetail">
+        <div><h4>What we found</h4><p>${f.found}</p></div>
+        <div><h4>What a reviewer would likely write</h4><p class="comment ${f.sev==="check"?"check":""}">${esc(f.comment)}</p></div>
+        <div><h4>How to address it</h4><ol>${f.fix.map(x=>`<li>${x}</li>`).join("")}</ol></div>
+        <p class="small">Confidence: ${f.conf}. Based on ${f.code}. Your response goes to the ${DEPTS[f.d]} reviewer with your submission.</p>
+        ${ex!==undefined?`<label for="px-${f.id}" style="font-weight:600;font-size:15px">Explain for the reviewer</label>
+          <textarea id="px-${f.id}" data-input="pExplain" data-id="${f.id}" placeholder="For example: openings are protected by a rated window assembly, see detail 7/A-6.2.">${esc(ex)}</textarea>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" data-act="pexplainsave" data-id="${f.id}">Save response</button><button class="ghost" data-act="pexplaincancel" data-id="${f.id}">Cancel</button></div>`
+        : r ? `<button class="link" data-act="preopen" data-id="${f.id}">Change response</button>`
+        :`<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" data-act="pfix" data-id="${f.id}" ${S.rechecking[f.id]?"disabled":""}>${S.rechecking[f.id]?"Re-checking…":"Upload revised sheet"}</button>
+          <button class="btn sm line" data-act="pexplain" data-id="${f.id}">It’s compliant, explain why</button>
+          <button class="ghost" data-act="pignore" data-id="${f.id}">Dismiss</button></div>`}
+      </div>`:""}
+    </div>`;
+  })()]);
+  const onSheet = list.filter(([f])=>f.sheet===S.sheet).map(([,h])=>h).join("");
+  const nOn = ps.filter(f=>f.sheet===S.sheet).length;
+  return `<div style="display:flex;flex-direction:column;gap:16px">
+    <div class="notice warn">${ICON.warn.replace(/var\(--red\)/g,"var(--amber)")}<span>Plan review is advisory. It won’t stop you from submitting, and it isn’t a full plan check. Findings are illustrative samples for this prototype, not actual findings about ${P.addr}.</span></div>
+    <section class="viewer panel">
+      <div class="sheet-tabs" role="group" aria-label="Sheets with markups">${sheets.map(s=>{const c=ps.filter(f=>f.sheet===s&&!S.pRes[f.id]).length;return `<button data-act="sheet" data-v="${s}" aria-pressed="${S.sheet===s}">${s} <span style="font-weight:500">${SHEETS[s].t}</span>${c?`<span class="cnt">${c}</span>`:""}</button>`;}).join("")}</div>
+      <div class="sheet-wrap">${sheetSVG(S.sheet, ps, S.pSel)}</div>
+      <p class="small" style="padding:0 16px 14px">Sketch of your sheet, not the actual drawing. Select a cloud to jump to its finding below.</p>
+      <div style="border-top:1px solid var(--rule)">
+        <div class="panel-h" style="border-bottom:1px solid var(--rule)"><h3>Issues on ${S.sheet} · ${SHEETS[S.sheet].t}</h3><span class="sub">${plural(nOn,"finding")}</span></div>
+        ${onSheet || `<div class="panel-b sub">No findings on this sheet.</div>`}
+      </div>
+    </section>
+    <section class="panel"><details class="disc" ${S.showPassed?"open":""} data-disc="showPassed"><summary>${plural(PASSED.length,"check")} passed</summary>
+      ${PASSED.map(([t,c])=>`<div class="row"><span style="display:flex;gap:10px">${ICON.ok}${t}</span><span class="small">${c}</span></div>`).join("")}</details></section>
+  </div>`;
+}
+
+/* ---------- step 4: submit ---------- */
+function vSubmit(){
+  const req = requiredDocs(), cs = openC(), ps = planFinds();
+  const nFixed = Object.values(S.cRes).filter(v=>v==="fixed").length + Object.values(S.pRes).filter(v=>v==="fixed").length;
+  const expl = Object.values(S.cRes).filter(v=>v==="explained").length + Object.values(S.pRes).filter(v=>v==="explained").length;
+  const pOpen = ps.filter(f=>!S.pRes[f.id]).length;
+  if (S.submitted) return `<div class="page">
+    <div style="display:flex;gap:18px;align-items:center">${ICON.ok.replace(/20/g,"48")}<div><h1>Submitted</h1><p class="lede">Application <b>202610079136</b>. A confirmation email is on its way.</p></div></div>
+    <section class="panel"><div class="panel-h"><h3>What happens next</h3></div>
+      <ul class="check-list">
+        <li><span class="num" style="background:var(--navy)">1</span><div><b>Completeness check.</b> <span class="sub">Intake sees your files with your self-check results. For housing, the City has 15 business days to decide.</span></div></li>
+        <li><span class="num" style="background:var(--navy)">2</span><div><b>Completeness letter.</b> <span class="sub">You’ll get an email saying you’re complete, or listing anything still needed.</span></div></li>
+        <li><span class="num" style="background:var(--navy)">3</span><div><b>Plan review.</b> <span class="sub">After you pay the filing fee, each department reviews. Your plan review responses go with your plans.</span></div></li>
+      </ul></section>
+    <div class="actions"><button class="ghost" data-act="reset">Start a new check</button></div>
+  </div>`;
+  return `<div class="page">
+    <div style="display:flex;flex-direction:column;gap:12px"><h1>Ready to submit</h1>
+      <p class="lede">Your files and your self-check report go to every reviewing department at once.</p></div>
+    <section class="panel"><ul class="check-list">
+      <li>${ICON.ok}<div><b>Planning approval letter attached</b><div class="sub">Record ${P.recordLabel}</div></div></li>
+      <li>${ICON.ok}<div><b>All ${req.length} required documents uploaded</b><div class="sub">${Object.keys(S.uploaded).length} files sorted for ${new Set(req.flatMap(d=>d.d)).size} departments</div></div></li>
+      <li>${ICON.ok}<div><b>Completeness check passed</b><div class="sub">${plural(cs.length,"item")} resolved before submitting</div></div></li>
+      <li>${pOpen?ICON.warn.replace(/var\(--red\)/g,"var(--amber)"):ICON.ok}<div><b>${pOpen?plural(pOpen,"plan review finding")+" without a response":"Every plan review finding has a response"}</b>
+        <div class="sub">${pOpen?"You can still submit. Reviewers may raise these as comments.":nFixed+" fixed, "+expl+" explained"}</div>
+        ${pOpen?`<button class="link" style="margin-top:4px" data-act="backplan">Review them</button>`:""}</div></li>
+    </ul></section>
+    <section class="panel"><div class="panel-h"><h3>Scope of work</h3></div><div class="panel-b"><p class="scope">${esc(scope())}</p></div></section>
+    <div class="actions"><button class="ghost" data-act="go" data-step="check">Back</button>
+      <button class="btn go" data-act="submit">Submit to the Permit Center</button></div>
+  </div>`;
+}
+function vReviewer(){
+  const rows = [
+    ...openC().map(i=>[i.t, DEPTS[i.d], S.cRes[i.id]==="fixed"?"Fixed before submitting":"Applicant explanation: "+esc(S.cExplain[i.id]||"(none)"), "Completeness"]),
+    ...planFinds().map(f=>[f.t+" ("+f.sheet+")", DEPTS[f.d], S.pRes[f.id]==="fixed"?"Revised sheet uploaded":S.pRes[f.id]==="explained"?"Applicant explanation: "+esc(S.pExplain[f.id]||""):S.pRes[f.id]==="ignored"?"Dismissed by applicant":"No response", "Plan review"])
+  ];
+  return `<section class="panel"><div class="panel-h"><h3>Reviewer view</h3><span class="sub">What intake and plan checkers see next to each item</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Item</th><th>Department</th><th>Applicant response</th><th>Check</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr><td style="font-weight:600">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="sub">${r[3]}</td></tr>`).join("")}</tbody></table></div></section>`;
+}
+
+/* ---------- account and saved progress ---------- */
+let ACCT = null, lastSaved = null, saveT = null, pendingAssign = null;
+const store = {
+  db:null, uid:null,
+  async init(){ try { if (window.claude && window.claude.use) { const [u, db] = await Promise.all([window.claude.use("user"), window.claude.use("db")]); if (u && db) { const id = await u.id(); if (id) { this.db = db; this.uid = id; } } } } catch(e){} },
+  ref(key){ return this.db.collection("data/users/"+this.uid).doc(key); },
+  async get(key){ try { if (this.db) { const snap = await this.ref(key).get(); return snap.exists ? JSON.parse(snap.data().json) : null; } const v = localStorage.getItem("apt:"+key); return v ? JSON.parse(v) : null; } catch(e){ return null; } },
+  async set(key, val){ try { if (this.db) await this.ref(key).set({json:JSON.stringify(val), at:Date.now()}); else localStorage.setItem("apt:"+key, JSON.stringify(val)); return true; } catch(e){ return false; } },
+  async del(key){ try { if (this.db) await this.ref(key).delete(); else localStorage.removeItem("apt:"+key); } catch(e){} }
+};
+const draftKey = email => "draft-" + email.toLowerCase().replace(/[^a-z0-9]/g,"_").slice(0,150);
+const initials = n => (n||"?").split(/[\s@._-]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join("");
+function snapshot(){ return {...S, rechecking:{}, scan: S.scan==="running" ? "idle" : S.scan, prop:P.key}; }
+function restore(d){ setProp(PROPS[d.prop] ? d.prop : "st22"); S = Object.assign(fresh(), d, {rechecking:{}}); }
+function scheduleSave(){
+  if (!ACCT) return;
+  clearTimeout(saveT);
+  saveT = setTimeout(async ()=>{ if (await store.set(draftKey(ACCT.email), snapshot())) { lastSaved = new Date(); renderAcct(); } }, 600);
+}
+function ensureOwner(){
+  if (!ACCT) return;
+  const me = S.team.find(m=>m.id==="me"), name = ACCT.name || ACCT.email.split("@")[0];
+  if (me) { me.name = name; me.email = ACCT.email; } else S.team.unshift({id:"me", name, email:ACCT.email, role:"Applicant"});
+}
+function renderAcct(){
+  const el = document.getElementById("acct"); if (!el) return;
+  if (!ACCT) { el.innerHTML = `<span class="sub" style="color:var(--amber)">Not saved</span><button class="btn sm line" data-act="signin">Sign in to save</button>`; return; }
+  const t = lastSaved ? lastSaved.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"}) : null;
+  el.innerHTML = `<span class="sub">${t ? "Saved " + t : "Saving…"}</span><button class="acct-btn" data-act="acctmenu"><span class="av">${esc(initials(ACCT.name||ACCT.email))}</span>${esc(ACCT.name||ACCT.email)}</button>`;
+}
+function openSignin(reason){
+  const dlg = document.getElementById("dlg");
+  dlg.innerHTML = `<div class="dlg-h"><h2 style="font-size:20px">Sign in to save your progress</h2><button class="ghost" data-act="close">Close</button></div>
+    <div class="dlg-b" style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:16px">
+      <p class="sub">${reason || "Your answers and uploads save as you go, so you can come back on any device. You can also invite your project team to upload their documents."}</p>
+      <div class="form-row"><label for="si-email" style="font-weight:600">Email</label><input id="si-email" type="email" autocomplete="email" placeholder="you@firm.com"></div>
+      <div class="form-row"><label for="si-name" style="font-weight:600">Your name <span class="small">(optional)</span></label><input id="si-name" autocomplete="name"></div>
+      <button class="btn" data-act="signin-go">Continue</button>
+      <p class="small">Prototype: any email works and no code is sent. The live tool would use an SF.gov account.</p>
+    </div>`;
+  dlg.showModal(); setTimeout(()=>document.getElementById("si-email")?.focus(), 30);
+}
+async function signinGo(){
+  const email = (document.getElementById("si-email").value||"").trim(), name = (document.getElementById("si-name").value||"").trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("Enter a valid email"); return; }
+  ACCT = {email, name}; await store.set("session", ACCT);
+  const d = await store.get(draftKey(email));
+  document.getElementById("dlg").close();
+  if (d && !S.found) { restore(d); toast("Welcome back. Picked up where you left off."); }
+  else toast("Signed in. Your progress now saves automatically.");
+  ensureOwner(); render();
+}
+function openAcctMenu(){
+  const dlg = document.getElementById("dlg");
+  dlg.innerHTML = `<div class="dlg-h"><h2 style="font-size:20px">Your account</h2><button class="ghost" data-act="close">Close</button></div>
+    <div class="dlg-b" style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:14px">
+      <div style="display:flex;gap:12px;align-items:center"><span class="av lg">${esc(initials(ACCT.name||ACCT.email))}</span><div><b>${esc(ACCT.name||ACCT.email)}</b><div class="sub">${esc(ACCT.email)}</div></div></div>
+      <p class="sub">${S.found ? `Draft for <b style="color:var(--ink)">${P.addr}</b> is saved to your account${lastSaved?" (last saved "+lastSaved.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})+")":""}.` : "No project in progress."}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm line" data-act="team">Manage team</button><button class="btn sm line" data-act="signout">Sign out</button></div>
+    </div>`;
+  dlg.showModal();
+}
+async function signout(){
+  clearTimeout(saveT); await store.set(draftKey(ACCT.email), snapshot()); await store.del("session");
+  ACCT = null; lastSaved = null; document.getElementById("dlg").close();
+  setProp("st22"); S = fresh(); render(true); toast("Signed out. Your draft is saved to your account.");
+}
+
+/* ---------- team ---------- */
+const ROLES = ["Architect","Structural engineer","MEP engineer","Civil engineer","Geotechnical engineer","Land surveyor","Fire protection engineer","Arborist","Permit expediter","Property owner","Other"];
+const PREPARER = {arch:"Architect", struct:"Structural engineer", mep:"MEP engineer", t24g:"MEP engineer", civil:"Civil engineer", app:"Architect", agent:"Property owner", demo:"Architect", si:"Structural engineer", t24si:"MEP engineer", pwpre:"Civil engineer", pwsi:"Civil engineer", sewer:"Civil engineer", curb:"Civil engineer", treedisc:"Architect", treeplant:"Architect", puc:"MEP engineer", fixture:"MEP engineer", waste:"Architect", survey:"Land surveyor", photos:"Architect", asbestos:"Other", calc:"Structural engineer", t24:"MEP engineer", sound:"Other", geo:"Geotechnical engineer", shore:"Structural engineer", fireflow:"Fire protection engineer", high:"Fire protection engineer", art38:"MEP engineer", treeprot:"Arborist", tieback:"Structural engineer", hca:"MEP engineer", batch:"Civil engineer", dust:"Civil engineer", slope:"Geotechnical engineer", maher:"Other", irrig:"Architect"};
+const PREP_NOTE = {asbestos:"Environmental consultant", sound:"Acoustical consultant", maher:"Environmental consultant"};
+const TIP = {plans:"Upload each plan set as one PDF, at full scale, with a sheet index on the first page.", forms:"Intake most often sends forms back for a missing signature or date.", reports:"Reports must be signed or stamped by the professional who prepared them."};
+const member = id => S.team.find(m=>m.id===id);
+const meName = m => m.id==="me" ? m.name + " (you)" : m.name;
+function assignSelect(d){
+  if (!ACCT || d.id==="planltr") return "";
+  const v = S.assign[d.id] || "";
+  return `<label class="assignee"><span>Assigned to</span><select data-change="assign" data-id="${d.id}" aria-label="Assign ${esc(d.t)}">
+    <option value="">No one</option>${S.team.map(m=>`<option value="${m.id}" ${v===m.id?"selected":""}>${esc(meName(m))}</option>`).join("")}
+    <option value="__add">+ Add someone…</option></select></label>`;
+}
+function openTeam(forDoc){
+  pendingAssign = forDoc || null;
+  const dlg = document.getElementById("dlg"), d = forDoc && DOCS.find(x=>x.id===forDoc);
+  const sugg = d && PREPARER[d.id] ? PREPARER[d.id] : "Architect";
+  dlg.innerHTML = `<div class="dlg-h"><h2 style="font-size:20px">${d ? "Assign “"+esc(d.t)+"”" : "Your project team"}</h2><button class="ghost" data-act="close">Close</button></div>
+    <div class="dlg-b">
+      <p class="sub" style="padding:14px 22px 4px">Invite the people preparing documents. They get an email link to upload what’s assigned to them, and you see their progress here.</p>
+      ${S.team.map(m=>`<div class="member"><span class="av lg">${esc(initials(m.name))}</span><b>${esc(meName(m))}</b><span class="sub">${esc(m.role)} · ${esc(m.email)}</span>
+        <span class="mr">${m.id==="me"?"":`<button class="ghost" data-act="rmmember" data-id="${m.id}">Remove</button>`}</span></div>`).join("")}
+      <div style="padding:18px 22px 22px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:12px;background:var(--surface-2)">
+        <h3>Invite someone</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px">
+          <div class="form-row"><label for="tm-name" style="font-weight:600">Name</label><input id="tm-name"></div>
+          <div class="form-row"><label for="tm-email" style="font-weight:600">Email</label><input id="tm-email" type="email"></div>
+          <div class="form-row"><label for="tm-role" style="font-weight:600">Role</label><select id="tm-role">${ROLES.map(r=>`<option ${r===sugg?"selected":""}>${r}</option>`).join("")}</select></div>
+        </div>
+        <button class="btn sm" style="align-self:flex-start" data-act="addmember">${d ? "Invite and assign" : "Send invite"}</button>
+        <p class="small">Prototype: no email is sent.</p>
+      </div>
+    </div>`;
+  if (!dlg.open) dlg.showModal();
+  setTimeout(()=>document.getElementById("tm-name")?.focus(), 30);
+}
+function addMember(){
+  const name = document.getElementById("tm-name").value.trim(), email = document.getElementById("tm-email").value.trim(), role = document.getElementById("tm-role").value;
+  if (!name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { toast("Add a name and a valid email"); return; }
+  const m = {id:"m"+Date.now().toString(36), name, email, role}; S.team.push(m);
+  if (pendingAssign) { S.assign[pendingAssign] = m.id; document.getElementById("dlg").close(); toast(`Invited ${name} and assigned the document`); pendingAssign = null; render(); return; }
+  toast(`Invitation sent to ${email}`); render(); openTeam();
+}
+function suggestAssign(){
+  let n = 0;
+  requiredDocs().forEach(d=>{ if (S.uploaded[d.id] || S.assign[d.id]) return; const m = S.team.find(x=>x.role===PREPARER[d.id]); if (m) { S.assign[d.id] = m.id; n++; } });
+  toast(n ? `Assigned ${plural(n,"document")} by role` : "No matches yet. Invite teammates with roles like Architect or Structural engineer.");
+  render();
+}
+function vTeam(req){
+  if (!ACCT) return `<div class="notice"><span style="flex:1">Working with consultants? <b>Sign in</b> to save your progress and assign documents to the people preparing them.</span><button class="btn sm line" data-act="signin">Sign in</button></div>`;
+  const pending = req.filter(d=>d.id!=="planltr"&&!S.uploaded[d.id]);
+  const una = pending.filter(d=>!S.assign[d.id]).length;
+  return `<section class="panel">
+    <div class="panel-h"><div><h3>Your team</h3><p class="sub">${una ? plural(una,"document")+" still needed with no one assigned." : "Every remaining document has someone assigned."}</p></div>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm line" data-act="suggest">Assign by role</button><button class="btn sm line" data-act="team">Invite someone</button></span></div>
+    ${S.team.map(m=>{ const mine = req.filter(d=>S.assign[d.id]===m.id), done = mine.filter(d=>S.uploaded[d.id]).length;
+      return `<div class="member"><span class="av lg">${esc(initials(m.name))}</span><b>${esc(meName(m))}</b><span class="sub">${esc(m.role)}</span>
+        <span class="mr"><span class="sub">${mine.length ? done+" of "+mine.length+" uploaded" : "Nothing assigned"}</span>${m.id!=="me" && mine.length>done ? `<button class="ghost" data-act="remind" data-id="${m.id}">Remind</button>` : ""}</span></div>`; }).join("")}
+  </section>`;
+}
+
+/* ---------- guided upload ---------- */
+function guidedList(req){ return ["plans","forms","reports"].flatMap(c=>req.filter(d=>d.cat===c && !(d.id==="planltr" && S.uploaded.planltr))); }
+function gState(d){ return S.uploaded[d.id] ? "up" : S.assign[d.id] && S.assign[d.id]!=="me" ? "as" : S.gSkip[d.id] ? "sk" : ""; }
+function vGuided(req){
+  const gl = guidedList(req), n = gl.length;
+  if (S.gi > n) S.gi = n;
+  const bar = `<div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:650"><span>${S.gi<0?"Ready when you are":S.gi>=n?"All documents reviewed":"Document "+(S.gi+1)+" of "+n+" · "+CAT[gl[S.gi].cat]}</span><span class="sub">${gl.filter(d=>S.uploaded[d.id]).length} of ${n} uploaded</span></div>
+      <div class="gbar" role="group" aria-label="Documents">${gl.map((d,i)=>`<button class="${gState(d)} ${i===S.gi?"cur":""}" data-act="gjump" data-i="${i}" aria-label="${esc(d.t)}${S.uploaded[d.id]?", uploaded":""}" title="${esc(d.t)}"></button>`).join("")}</div>
+      <div class="legend"><span><i style="background:var(--green)"></i>Uploaded</span><span><i style="background:var(--navy);opacity:.6"></i>Assigned to someone</span><span><i style="background:var(--amber)"></i>Skipped</span><span><i style="background:var(--rule)"></i>To do</span></div>
+    </div>`;
+  let body;
+  if (S.gi < 0) {
+    const started = gl.some(d=>S.uploaded[d.id]);
+    body = `<div class="gcard"><div style="display:flex;flex-direction:column;gap:10px"><h2>We’ll go through your ${n} documents one at a time</h2>${S.uploaded.planltr?`<p class="sub">Your Planning approval letter is already attached, so it isn’t in the count.</p>`:""}
+      <p class="lede">For each one you’ll see why it’s needed, what reviewers check and who usually prepares it. Upload it, assign it to someone on your team, or skip it and come back later. About 15 minutes.</p></div>
+      <div class="gnav" style="border-top:0;padding-top:0;justify-content:flex-start"><button class="btn" data-act="gstart">${started?"Continue where I left off":"Start"}</button>
+        <button class="link" data-act="gupall">Have every file ready? Upload them all at once</button></div></div>`;
+  } else if (S.gi >= n) {
+    const miss = gl.filter(d=>!S.uploaded[d.id]);
+    body = `<div class="gcard"><div style="display:flex;flex-direction:column;gap:10px"><h2>${miss.length ? "You’ve been through every document" : "Everything is uploaded"}</h2>
+      <p class="lede">${gl.length-miss.length} uploaded${miss.filter(d=>gState(d)==="as").length?", "+miss.filter(d=>gState(d)==="as").length+" assigned to your team":""}${miss.filter(d=>gState(d)!=="as").length?", "+miss.filter(d=>gState(d)!=="as").length+" still to do":""}. You can check what you have now and add the rest later.</p></div>
+      ${miss.length?`<section class="panel">${miss.map(d=>`<div class="row"><div><b>${d.t}</b><div class="sub">${gState(d)==="as"?"Assigned to "+esc(member(S.assign[d.id])?.name||"someone"):S.gSkip[d.id]?"Skipped":"Not uploaded"}</div></div><button class="btn sm line" data-act="gjump" data-i="${gl.indexOf(d)}">Go to it</button></div>`).join("")}</section>`:""}
+      <div class="gnav"><button class="ghost" data-act="gprev">Back</button><button class="btn" data-act="runcheck" ${gl.some(d=>S.uploaded[d.id])?"":"disabled"}>${miss.length?"Check what I have":"Check my package"}</button></div></div>`;
+  } else {
+    const d = gl[S.gi], has = !!S.uploaded[d.id], prep = PREP_NOTE[d.id] || PREPARER[d.id];
+    const who = S.assign[d.id] && member(S.assign[d.id]);
+    body = `<div class="gcard" aria-live="polite">
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="small" style="font-weight:650">${CAT[d.cat]} · Required for this project</span><h2 style="font-size:28px">${d.t}</h2><p class="lede">${d.why}</p></div>
+      <div class="gcols">
+        <div class="gmain" style="display:flex;flex-direction:column;gap:18px">
+          ${d.el?`<div><h4>What reviewers check</h4><ul>${d.el.map(e=>`<li>${e}</li>`).join("")}</ul></div>`:""}
+          ${has?`<div class="doc" style="border:1px solid var(--rule);border-radius:8px;padding:14px 16px;background:var(--green-wash)"><span class="ic">${ICON.ok}</span><span class="dt">${d.id==="planltr"?"Attached from Planning":d.file}</span><span class="dr"><span class="tag ok">Uploaded</span></span><span class="dm"><span class="fn">${d.meta||"We’ll check it with the rest of your package."}</span></span></div>`
+            : d.id==="planltr" ? `<div class="notice warn">Attached automatically once Planning issues the approval letter.</div>`
+            : `<button class="drop" data-act="upone" data-id="${d.id}" style="padding:22px"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span style="display:flex;flex-direction:column"><b>Upload ${d.t.toLowerCase()}</b><span class="sub">Drop the PDF here, or click to browse</span></span></button>`}
+          ${!has && d.id!=="planltr" ? (ACCT ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="sub">Someone else preparing it?</span>${assignSelect(d)}</div>${who && who.id!=="me" ? `<p class="small">${esc(who.name)} will get an email link to upload it.</p>`:""}` : `<p class="sub">Someone else preparing it? <button class="link" data-act="signin">Sign in to assign it</button></p>`) : ""}
+        </div>
+        <aside class="gside">
+          <div><h4>Usually prepared by</h4><b>${prep || "You"}</b></div>
+          <div><h4>Reviewed by</h4>${d.d.map(x=>DEPT_FULL[x]).join("<br>")}</div>
+          <div><h4>Tip</h4><span style="font-size:15px">${TIP[d.cat]}</span></div>
+        </aside>
+      </div>
+      <div class="gnav"><button class="ghost" data-act="gprev">Back</button>
+        <span style="display:flex;gap:10px;flex-wrap:wrap">${!has && !who ? `<button class="btn line" data-act="gskip">Skip for now</button>` : ""}<button class="btn" data-act="gnext">${S.gi===n-1?"Finish":"Next"}</button></span></div>
+    </div>`;
+  }
+  return bar + body;
+}
+
+/* ---------- render ---------- */
+function render(focus){
+  renderRail();
+  const v = {project:vProject, upload:vUpload, check:vCheck, submit:vSubmit}[S.step];
+  document.getElementById("app").innerHTML = v();
+  renderAcct(); scheduleSave();
+  if (focus) { window.scrollTo({top:0}); document.getElementById("app").focus({preventScroll:true}); }
+}
+function go(step){ S.step = step; render(true); }
+
+function runCheck(){
+  timers.forEach(clearTimeout); timers = [];
+  S.scan = "running"; S.step = "check"; S.cOpen = null; S.pSel = null; render(true);
+  const set = (id, w, txt) => { const m = document.getElementById(id), t = document.getElementById(id+"t"); if (m) m.style.width = w+"%"; if (t) t.textContent = txt; };
+  timers.push(setTimeout(()=>{ set("m1",100,"Done"); set("m2",55,"55%"); },60));
+  timers.push(setTimeout(()=>{ set("m2",100,"Done"); },1500));
+  timers.push(setTimeout(()=>{
+    S.scan = "done";
+    const c = openC().filter(i=>!S.cRes[i.id]);
+    S.tab = (c.length || requiredDocs().some(d=>!S.uploaded[d.id])) ? "complete" : "plan";
+    const p = planFinds(); S.pSel = null; if (p.length) S.sheet = p[0].sheet;
+    render();
+  },2900));
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const sm = e.target.closest("summary"); const cd = sm && sm.parentElement;
+  if (cd && cd.dataset.catkey) S.openDoc[cd.dataset.catkey] = !cd.open;
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, id = el.dataset.id, v = el.dataset.v;
+  switch(a){
+    case "go": go(el.dataset.step); break;
+    case "try": loadProp(v); render(); break;
+    case "find": loadProp(/anza|1091/i.test(document.getElementById("addr").value)?"anza":"st22"); render(); setTimeout(()=>document.getElementById("proj-h")?.scrollIntoView({behavior:"smooth",block:"start"}),30); break;
+    case "ans": S.answers[el.dataset.k] = v; render(); break;
+    case "override": S.overridden[el.dataset.k] = true; S.answers[el.dataset.k] = null; render(); break;
+    case "path": S.path = v; render(); break;
+    case "scopeok": S.scopeOk = !S.scopeOk; render(); break;
+    case "scopeedit": S.scopeEdit = scope(); render(); document.getElementById("scope-ta")?.focus(); break;
+    case "scopecancel": S.scopeEdit = null; render(); break;
+    case "scopesave": { const t = (S.scopeEdit||"").trim(); if (!t) { toast("Add a scope of work first"); break; } S.scopeText = t===P.scope(S.programs) ? null : t; S.scopeEdit = null; S.scopeOk = true; render(); break; }
+    case "doc": S.openDoc[id] = !S.openDoc[id]; render(); break;
+    case "pal": S.pal = v; if (v==="approved") S.uploaded.planltr = 1; else delete S.uploaded.planltr; render(); break;
+    case "upall": { requiredDocs().forEach(d=>{ if (!SAMPLE_SKIP.includes(d.id) && d.id!=="planltr") S.uploaded[d.id] = 1; }); toast("Sorted " + Object.keys(S.uploaded).length + " files into your document list"); render(); break; }
+    case "upone": {
+      S.uploaded[id] = 1; delete S.gSkip[id];
+      if (S.step==="check") { S.rechecking[id] = true; render(); setTimeout(()=>{ delete S.rechecking[id]; toast(DOCS.find(d=>d.id===id).t + " checked. No problems."); render(); }, 900); }
+      else render();
+      break; }
+    case "runcheck": runCheck(); break;
+    case "tab": S.tab = v; render(); break;
+    case "copen": S.cOpen = S.cOpen===id?null:id; render(); break;
+    case "cfix": S.rechecking[id] = true; render(); setTimeout(()=>{ delete S.rechecking[id]; S.cRes[id] = "fixed"; S.cOpen = null; toast("Revised file checked. Fixed."); render(); }, 1000); break;
+    case "cexplain": S.cExplain[id] = S.cExplain[id] || ""; render(); document.getElementById("cx-"+id)?.focus(); break;
+    case "cexplaincancel": delete S.cExplain[id]; render(); break;
+    case "cexplainsave": if (!(S.cExplain[id]||"").trim()) { toast("Add a short explanation first"); break; } S.cRes[id] = "explained"; S.cOpen = null; render(); break;
+    case "psel": { const fromSheet = !!el.closest("svg"); S.pSel = (S.pSel===id && !fromSheet)?null:id; if (S.pSel) S.sheet = FINDS.find(f=>f.id===id).sheet; render();
+      if (fromSheet) document.getElementById("find-"+id)?.scrollIntoView({behavior:"smooth",block:"start"}); break; }
+    case "sheet": S.sheet = v; render(); break;
+    case "disc": S.disc = v; render(); break;
+    case "pfix": S.rechecking[id] = true; render(); setTimeout(()=>{ delete S.rechecking[id]; S.pRes[id] = "fixed"; toast("Revised sheet checked. Finding cleared."); render(); }, 1000); break;
+    case "pexplain": S.pExplain[id] = S.pExplain[id] || ""; render(); document.getElementById("px-"+id)?.focus(); break;
+    case "pexplaincancel": delete S.pExplain[id]; render(); break;
+    case "pexplainsave": if (!(S.pExplain[id]||"").trim()) { toast("Add a short explanation first"); break; } S.pRes[id] = "explained"; render(); break;
+    case "pignore": S.pRes[id] = "ignored"; render(); break;
+    case "preopen": delete S.pRes[id]; render(); break;
+    case "backplan": S.tab = "plan"; go("check"); break;
+    case "reviewerview": S.showReviewerView = !S.showReviewerView; render(); break;
+    case "submit": S.submitted = true; render(true); break;
+    case "reset": timers.forEach(clearTimeout); { const team = S.team; setProp("st22"); S = fresh(); if (ACCT) { S.team = team.length ? team : []; ensureOwner(); } } render(true); break;
+    case "sources": openSources(); break;
+    case "close": document.getElementById("dlg").close(); break;
+    case "signin": openSignin(); break;
+    case "signin-go": signinGo(); break;
+    case "acctmenu": openAcctMenu(); break;
+    case "signout": signout(); break;
+    case "team": openTeam(); break;
+    case "addmember": addMember(); break;
+    case "rmmember": S.team = S.team.filter(m=>m.id!==id); Object.keys(S.assign).forEach(k=>{ if (S.assign[k]===id) delete S.assign[k]; }); if (S.who===id) S.who="all"; render(); openTeam(); break;
+    case "suggest": suggestAssign(); break;
+    case "remind": { const m = member(id); toast(`Reminder sent to ${m.name}`); break; }
+    case "who": S.who = v; render(); break;
+    case "upmode": S.upMode = v; render(); break;
+    case "gstart": { const gl = guidedList(requiredDocs()); const i = gl.findIndex(d=>!S.uploaded[d.id] && !S.gSkip[d.id] && !S.assign[d.id]); S.gi = i<0 ? gl.length : i; render(); break; }
+    case "gupall": requiredDocs().forEach(d=>{ if (!SAMPLE_SKIP.includes(d.id) && d.id!=="planltr") S.uploaded[d.id] = 1; }); toast("Sorted your files. Let’s look at what’s left."); { const gl = guidedList(requiredDocs()); const i = gl.findIndex(d=>!S.uploaded[d.id]); S.gi = i<0 ? gl.length : i; } render(); break;
+    case "gnext": { const gl = guidedList(requiredDocs()); S.gi = Math.min(S.gi+1, gl.length); render(); window.scrollTo({top:0, behavior:"smooth"}); break; }
+    case "gprev": S.gi = Math.max(S.gi-1, -1); render(); break;
+    case "gskip": { const gl = guidedList(requiredDocs()); S.gSkip[gl[S.gi].id] = true; S.gi = Math.min(S.gi+1, gl.length); render(); break; }
+    case "gjump": S.gi = +el.dataset.i; render(); break;
+    case "noop": toast("Prototype: this would email the list to your project team"); break;
+  }
+});
+document.addEventListener("keydown", e => {
+  if ((e.key==="Enter"||e.key===" ") && e.target.matches("g.cloud-hit")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click",{bubbles:true})); }
+  if (e.key==="Enter" && e.target.id==="addr") { loadProp(/anza|1091/i.test(e.target.value)?"anza":"st22"); render(); }
+});
+document.addEventListener("input", e => {
+  const t = e.target; if (!t.dataset.input) return;
+  if (t.dataset.id) S[t.dataset.input][t.dataset.id] = t.value; else S[t.dataset.input] = t.value;
+});
+document.addEventListener("change", e => {
+  const t = e.target; if (t.dataset.change!=="assign") return;
+  if (t.value==="__add") { t.value = S.assign[t.dataset.id] || ""; openTeam(t.dataset.id); return; }
+  if (t.value) S.assign[t.dataset.id] = t.value; else delete S.assign[t.dataset.id];
+  render();
+});
+document.addEventListener("toggle", e => {
+  const d = e.target; if (d.dataset && d.dataset.disc) S[d.dataset.disc] = d.open;
+}, true);
+
+function loadProp(key){ timers.forEach(clearTimeout); const team = S.team; setProp(key); S = fresh(); S.found = true; S.uploaded.planltr = 1; if (ACCT) { S.team = team; ensureOwner(); } }
+function openSources(){
+  const dlg = document.getElementById("dlg");
+  dlg.innerHTML = `<div class="dlg-h"><h2 style="font-size:20px">Sources used in this prototype</h2><button class="ghost" data-act="close">Close</button></div>
+    <div class="dlg-b"><p class="sub" style="padding:14px 22px 6px">Requirements come from public checklists and codes. Sample findings and file contents are illustrative, not findings about 230 Anza St.</p>
+    ${SOURCES.map(([n,u,d,use])=>`<div class="row"><div><a href="${u}" target="_blank" rel="noopener" style="font-weight:600">${n}</a><div class="sub">${use}</div></div><span class="dept">${d}</span></div>`).join("")}</div>`;
+  dlg.showModal();
+}
+
+render();
+store.init().then(async ()=>{
+  const sess = await store.get("session");
+  if (!sess || !sess.email) return;
+  ACCT = sess;
+  const d = await store.get(draftKey(sess.email));
+  if (d && !S.found) { restore(d); toast("Welcome back. Picked up where you left off."); }
+  ensureOwner(); render();
+});
+})();
+</script>
+</body>
+</html>
